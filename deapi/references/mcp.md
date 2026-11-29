@@ -108,7 +108,7 @@ Generation (18, plus `audio_transcription_sync` where the account has it):
 | Speech | `text_to_audio` | `tts` |
 | Music | `text_to_music` | `music` |
 | Transcribe an audio file | `audio_transcription` | `transcribe FILE` |
-| Short audio (up to 60 s, e.g. a voice note), text right away | `audio_transcription_sync` | `transcribe FILE --sync` |
+| Fast transcription of a short audio clip (voice note), text right away; longer audio: `audio_transcription` | `audio_transcription_sync` | `transcribe FILE --sync` |
 | Transcribe X Spaces | `audio_url_transcription` | `transcribe LINK` |
 | Transcribe a video file | `video_file_transcription` | `transcribe FILE` |
 | Transcribe a video link (YouTube, X, Twitch, Kick, TikTok) | `video_url_transcription` | `transcribe LINK` |
@@ -146,11 +146,12 @@ embeddings are cheap, and the price comes back with the result.
 - **TikTok cannot be quoted from the link.** `video_url_transcription_price` and
   `video_description_price` need `duration_seconds` with `platform: "tiktok"`: ask the user
   for the length. Set `platform` whenever you quote by duration; it changes the price.
-- **Synchronous transcription** (`audio_transcription_sync`, price:
+- **Fast transcription of short clips** (`audio_transcription_sync`, price:
   `audio_transcription_sync_price`) returns the text in the same call, with no job to
-  check, for audio up to 60 s; it detects the language itself. It is in limited
-  availability: accounts without access get a 404 or a 422 on `model`. Then, and for
-  anything longer, use `audio_transcription`.
+  check; it detects the language itself. **Longer audio needs `audio_transcription`**: the
+  tool answers 422 on `source_file` (or `duration_seconds` for the price) with the current
+  limit. It is in limited availability: accounts without access get a 404 or a 422 on
+  `model`; use `audio_transcription` then too.
 - **Transcription language:** pass `lang` only when the spoken language is known; prefer the
   default `WhisperLargeV3Ct2` (`WhisperLargeV3` ignores `lang`).
 - **Long transcripts** can be cut by the client's limit on tool results. Call the

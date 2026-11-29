@@ -622,21 +622,32 @@ class SyncTranscribeTests(AudioTest):
                          (audio.SYNC_MODEL, "30.0"))
         self.assertEqual(self.fake.submissions(), [])
 
-    def test_too_long_refused_before_sending(self):
-        res = self.run_cli("transcribe", self.wav("long.wav", seconds=61), "--sync")
-        self.assertEqual(res.code, core.EXIT_USAGE)
-        self.assertIn("without --sync", res.error["hint"])
-        res = self.run_cli("transcribe", "--duration", "90", "--sync", "--quote")
-        self.assertEqual(res.code, core.EXIT_USAGE)
-        self.no_posts()
+    def test_length_limit_left_to_the_api(self):
+        # No limit in the script: the length goes to the price endpoint, whose 422 names
+        # the current limit; the script passes it on with the way out.
+        self.fake.route("POST", r"/transcriptions/sync/price$", (422, {
+            "message": "The duration seconds field must not be greater than 60.",
+            "errors": {"duration_seconds": ["The duration seconds field must not be greater "
+                                            "than 60."]}}))
+        for argv in ([self.wav("long.wav", seconds=61)], ["--duration", "90", "--quote"]):
+            res = self.run_cli("transcribe", *(argv + ["--sync"]))
+            self.assertEqual(res.code, core.EXIT_VALIDATION, argv)
+            self.assertIn("greater than 60", res.error["message"])
+            self.assertIn("without --sync", res.error["hint"])
+            self.assertIsNotNone(self.quote().field("duration_seconds"))
+        self.assertEqual(self.fake.submissions(), [])
+
+    def test_large_file_left_to_the_api(self):
+        path = self.write("big.mp3", b"ID3\x03" + b"\x00" * (17 * 1024 * 1024))
+        res = self.run_cli("transcribe", path, "--sync")
+        self.assertEqual(res.code, 0, res.err)
+        self.assertIn("source_file", self.submission().files)
 
     def test_unsupported_inputs_refused(self):
         for argv in (["https://www.youtube.com/watch?v=abc"],
                      [self.wav("a.wav"), "--lang", "en"],
                      [self.wav("b.wav"), "--diarize"],
                      [self.wav("c.wav"), "--ts-level", "char"],
-                     [self.write("clip.avi", b"RIFF\x00\x00\x00\x00AVI " + b"\x00" * 64)],
-                     [self.write("big.mp3", b"ID3\x03" + b"\x00" * (16 * 1024 * 1024))],
                      []):
             res = self.run_cli("transcribe", *(argv + ["--sync"]))
             self.assertEqual(res.code, core.EXIT_USAGE, (argv, res.err))
@@ -662,12 +673,15 @@ class SyncTranscribeTests(AudioTest):
         path = self.write("odd.mp3", b"ID3\x03" + b"\x00" * 64)    # length unknown here
         self.fake.route("POST", r"/transcriptions/sync$", (422, {
             "message": "The given data was invalid.",
-            "errors": {"source_file": ["The audio is 66.0 s long; synchronous transcription "
-                                       "takes up to 60 s."]}}))
+            "errors": {"source_file": ["The audio is 66.7 s long; synchronous transcription "
+                                       "takes up to 60 s. Use /api/v2/audio/transcriptions "
+                                       "for longer audio."]}}))
         res = self.run_cli("transcribe", path, "--sync")
         self.assertEqual(res.code, core.EXIT_VALIDATION)
         self.assertIn("source_file", self.quote().files)
+        self.assertIn("66.7 s long", res.error["message"])
         self.assertIn("too long", res.error["hint"])
+        self.assertIn("without --sync", res.error["hint"])
 
 
 class SubtitleUnitTests(unittest.TestCase):

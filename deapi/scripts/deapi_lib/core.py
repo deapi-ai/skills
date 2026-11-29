@@ -187,9 +187,6 @@ FILE_KINDS = {
     "voice_ref": {"formats": {"mp3", "wav", "flac", "ogg", "m4a"}, "max_mb": 15, "warn_mb": 10},
     "music_ref": {"formats": {"mp3", "wav", "flac", "ogg", "m4a"}, "max_mb": 15, "warn_mb": 10},
     "audio_sync": {"formats": {"mp3", "wav", "ogg", "flac"}, "max_mb": 20, "warn_mb": None},
-    # Synchronous transcription: short clips (up to 60 s), 16 MB.
-    "speech_sync": {"formats": {"aac", "mp3", "m4a", "ogg", "wav", "webm", "flac", "mp4"},
-                    "max_mb": 16, "warn_mb": None},
 }
 AUDIO_ONLY = {"aac", "mp3", "wav", "flac", "m4a"}
 

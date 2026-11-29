@@ -176,11 +176,13 @@ The model, size and steps above are an example; read them from the model card.
 
 ## Synchronous transcription
 
-For short audio when the app needs the text right away (voice notes, spoken commands, a
-browser recording), `POST /api/v2/audio/transcriptions/sync` returns the transcript in the
-HTTP response: no job, no polling, no webhook. About 1.5 s for 10 s of audio. Use the
-asynchronous `POST /api/v2/audio/transcriptions` for anything longer than 60 s, for links and
-when you need `lang` or speaker labels.
+Fast transcription of short audio clips, for when the app needs the text right away (voice
+notes, spoken commands, a browser recording): `POST /api/v2/audio/transcriptions/sync`
+returns the transcript in the HTTP response, with no job, polling or webhook. About 1.5 s for
+10 s of audio. Clips are currently limited to 60 s and 16 MB (see https://docs.deapi.ai; the API sets the
+limits and may change them, so do not hardcode them: handle the 422). **Longer audio goes
+to the asynchronous `POST /api/v2/audio/transcriptions`**, as do links and jobs that need
+`lang` or speaker labels.
 
 Synchronous transcription is in limited availability; accounts without access get a 404 or a
 422 on `model`. Keep the asynchronous path as the fallback.
@@ -190,7 +192,7 @@ Multipart fields:
 | Field | Required | Values |
 |---|---|---|
 | `model` | yes | `FluidSpeechPro` |
-| `source_file` | yes | audio up to 60 s and 16 MB: AAC, MP3, MP4/M4A, OGG, WAV, WebM, FLAC (browser recordings in WebM or MP4 work) |
+| `source_file` | yes | a short audio clip: AAC, MP3, MP4/M4A, OGG, WAV, WebM, FLAC (browser recordings in WebM or MP4 work) |
 | `include_ts` | no | `true` for timestamps (default `false`) |
 | `ts_level` | no | `segment` (default) or `word`; only with `include_ts=true` |
 
@@ -235,7 +237,7 @@ Errors (besides the table below):
 
 | HTTP | Body | What the app should do |
 |---|---|---|
-| 422 | `errors.source_file`: the audio is longer than 60 s | send it to `POST /api/v2/audio/transcriptions` (same field names) |
+| 422 | `errors.source_file` (or `errors.duration_seconds` on the price): the audio is longer than the limit; the message names it | send it to `POST /api/v2/audio/transcriptions` (same field names) |
 | 422 | `errors.source_file`: empty, unreadable, wrong type or too large | fix the file |
 | 422 | `errors.model`: not available on the plan | no access to synchronous transcription: use the asynchronous endpoint |
 | 422 | `errors.balance` | top up |

@@ -132,7 +132,7 @@ available. Below, `deapi.py` stands for that path.
 |---|---|
 | Transcribe a link | `deapi.py transcribe "https://www.youtube.com/watch?v=..."` |
 | Transcribe a file, speakers, subtitles | `deapi.py transcribe talk.mp3 --diarize --subtitles srt` |
-| Voice note or clip up to 60 s, text right away | `deapi.py transcribe note.ogg --sync` (limited availability: on exit 7 rerun without `--sync`) |
+| Fast transcription of a short clip (voice note), text right away | `deapi.py transcribe note.ogg --sync`. Longer audio: without `--sync`. Limited availability: on exit 7 rerun without `--sync` |
 | Transcribe TikTok | `deapi.py transcribe "<tiktok link>" --duration 45` (ask the user for the length) |
 | Price for a length, no link or file yet | `deapi.py transcribe --duration 7200 --quote` (`--platform youtube`, `x`, `twitch`, `kick` or `tiktok` when it will come from a link) |
 | Image from text | `deapi.py image --prompt "a red fox in snow" --size 1024x768` |

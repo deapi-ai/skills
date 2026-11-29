@@ -4,7 +4,7 @@
   "/api/v2/audio/transcriptions/sync": {
    "post": {
     "operationId": "createSyncTranscription",
-    "summary": "Transcribe a short audio file (up to 60 s) and return the transcript in the response",
+    "summary": "Fast transcription of a short audio clip; the transcript is in the response",
     "requestBody": {
      "required": true,
      "content": {
@@ -14,7 +14,7 @@
         "required": ["model", "source_file"],
         "properties": {
          "model": {"type": "string"},
-         "source_file": {"type": "string", "format": "binary", "description": "Audio up to 60 s and 16 MB"},
+         "source_file": {"type": "string", "format": "binary", "description": "A short audio clip; the API sets the limits"},
          "include_ts": {"type": "boolean"},
          "ts_level": {"type": "string", "enum": ["segment", "word"]}
         }

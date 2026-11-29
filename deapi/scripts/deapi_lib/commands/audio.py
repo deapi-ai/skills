@@ -1,4 +1,4 @@
-"""Audio commands: tts, music, transcribe (alias stt; --sync for short clips).
+"""Audio commands: tts, music, transcribe (alias stt; --sync: fast, short clips).
 
 Every value sent to the API comes from the live model card (GET /api/v2/models):
 languages and voices from `languages[]`, ranges from `info.limits`, switches
@@ -48,15 +48,17 @@ QUOTE_PLATFORMS = {"file": None, "youtube": "youtube", "x": "twitter", "twitter"
 SUBTITLE_FORMATS = ("srt", "vtt")
 SUBTITLE_LINE = 42          # characters per subtitle line
 SUBTITLE_CUE = 2 * SUBTITLE_LINE
-# Synchronous transcription (--sync): one request, the transcript in the reply.
+# Fast transcription of short audio clips (--sync): one request, the transcript in the
+# reply. The API sets and enforces the length and size limits (they can change), so the
+# script checks none of them and passes the API's message on.
 SYNC_PATH = "/api/v2/audio/transcriptions/sync"
-SYNC_MODEL = "FluidSpeechPro"   # the endpoint's model; --model overrides it
-SYNC_MAX_SECONDS = 60
+SYNC_MODEL = "FluidSpeechPro"   # the endpoint's model (not in the catalog); --model overrides it
 SYNC_TS_LEVELS = ("segment", "word")
-SYNC_FALLBACK = ("Run the same command without --sync: the asynchronous transcription "
-                 "takes the same file.")
+SYNC_FALLBACK = ("Longer audio needs the regular transcription: run the same command "
+                 "without --sync.")
 SYNC_UNAVAILABLE = ("Synchronous transcription is in limited availability; accounts without "
-                    "access get a 404 or a 422 on `model`. " + SYNC_FALLBACK)
+                    "access get a 404 or a 422 on `model`. Run the same command without "
+                    "--sync (the regular transcription).")
 
 
 def register(sub):
@@ -103,8 +105,9 @@ def register(sub):
                "  deapi.py transcribe --duration 7200 --quote\n"
                "  deapi.py transcribe --duration 3600 --platform youtube --quote\n"
                "  deapi.py transcribe voice-note.ogg --sync\n"
-               "--sync: a local file up to 60 s, the text comes back at once (no job to "
-               "wait for); limited availability, without access run without --sync.\n"
+               "--sync: fast transcription of a short local audio clip, the text comes back "
+               "at once (no job to wait for); longer audio: run without --sync. Limited "
+               "availability; without access, run without --sync.\n"
                "Links: YouTube, X (posts and Spaces), Twitch, Kick, TikTok. TikTok cannot be "
                "priced from the link: ask the user for the length and pass --duration.\n"
                "Price for a length without a link or a file: --duration SEC --quote, with "
@@ -134,9 +137,9 @@ def register(sub):
                    help="only with --duration --quote and no source: where the media will "
                         "come from, priced as deAPI prices that source (default: file)")
     p.add_argument("--sync", action="store_true",
-                   help="synchronous transcription of a local file up to 60 s (16 MB): the "
-                        "text comes back in the same request; the model detects the "
-                        "language; limited availability")
+                   help="fast transcription of a short local audio clip: the text comes "
+                        "back in the same request and the model detects the language; "
+                        "longer audio: run without --sync (limited availability)")
     p.set_defaults(func=cmd_transcribe)
 
     p = core.add_command(
@@ -925,13 +928,6 @@ def _sync_options(args):
     return options
 
 
-def _sync_length(seconds, basis):
-    if seconds and seconds > SYNC_MAX_SECONDS:
-        raise core.DeapiError(
-            "The audio is %.1f s long (%s); --sync takes up to %d s."
-            % (seconds, basis, SYNC_MAX_SECONDS), core.EXIT_USAGE, SYNC_FALLBACK)
-
-
 def _sync_result(node):
     """The synchronous reply as a finished job: the transcript document and the price."""
     doc = {"text": node.get("transcription") or ""}
@@ -949,10 +945,9 @@ def _transcribe_sync(ctx, args, given):
     if not given:
         if not (args.duration and getattr(args, "quote", False)):
             raise core.DeapiError(
-                "Give exactly one source: a local audio file up to %d s." % SYNC_MAX_SECONDS,
+                "Give exactly one source: a short local audio clip.",
                 core.EXIT_USAGE, "For a price by length alone, run `deapi.py transcribe "
                 "--duration SECONDS --sync --quote`.")
-        _sync_length(args.duration, "--duration")
         fields = {"model": model, "duration_seconds": args.duration}
         job = core.Job("transcribe", SYNC_PATH, model, fields=fields, files=[],
                        quote_fields=fields, quote_files=[], seed_field=None, text_ext="json",
@@ -966,15 +961,13 @@ def _transcribe_sync(ctx, args, given):
         raise core.DeapiError("Give exactly one source: a local audio file.", core.EXIT_USAGE)
     source = given[0]
     if core.is_url(source):
-        raise core.DeapiError(
-            "--sync takes a local file (up to %d s), not a link." % SYNC_MAX_SECONDS,
-            core.EXIT_USAGE, "Run without --sync for links.")
-    part = core.resolve_input(ctx, source, "speech_sync", "source_file")
+        raise core.DeapiError("--sync takes a short local audio clip, not a link.",
+                              core.EXIT_USAGE, "Run without --sync for links.")
+    part = core.resolve_input(ctx, source, "media", "source_file")
     measured = media_length(part.path, part.fmt)
     seconds, basis = measured, "file header"
     if args.duration and (not measured or args.duration > measured):
         seconds, basis = args.duration, "--duration"
-    _sync_length(seconds, basis)
     info = {"sync": True}
     if seconds:
         quote_fields, quote_files = {"model": model, "duration_seconds": round(seconds, 2)}, []
@@ -982,8 +975,7 @@ def _transcribe_sync(ctx, args, given):
         info["duration_from"] = basis
     else:
         core.log("note: the length of %s is unknown, so the file is uploaded twice (for the "
-                 "free quote and for the transcription); the API refuses it above %d s"
-                 % (part.public(), SYNC_MAX_SECONDS))
+                 "free quote and for the transcription)" % part.public())
         quote_fields, quote_files = {"model": model}, [part]
     job = core.Job("transcribe", SYNC_PATH, model, fields=options, files=[part],
                    quote_fields=quote_fields, quote_files=quote_files, seed_field=None,
@@ -999,16 +991,17 @@ def _run_sync(ctx, job, args):
     try:
         return ctx.run(job, args)
     except core.DeapiError as exc:
-        errors = " ".join(exc.details.get("errors") or []).lower()
         if exc.details.get("http_status") == 404:
             raise core.DeapiError(
                 "Synchronous transcription is not available for this account (HTTP 404).",
                 core.EXIT_VALIDATION, SYNC_UNAVAILABLE, http_status=404)
-        if exc.code == core.EXIT_VALIDATION and "model:" in errors:
+        fields = {item.split(":", 1)[0].strip() for item in exc.details.get("errors") or []}
+        if exc.code == core.EXIT_VALIDATION and "model" in fields:
             exc.hint = SYNC_UNAVAILABLE
-        elif exc.code == core.EXIT_VALIDATION and "source_file:" in errors \
-                and "60 s" in errors:
-            exc.hint = "The file is too long for --sync. " + SYNC_FALLBACK
+        elif exc.code == core.EXIT_VALIDATION and fields & {"source_file", "duration_seconds"}:
+            # The API's message names the current limit; pass it on with the way out.
+            exc.hint = ("If the audio is too long for fast transcription: " + SYNC_FALLBACK +
+                        " Otherwise fix the file as the message says.")
         raise
 
 

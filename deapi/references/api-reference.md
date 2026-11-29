@@ -49,6 +49,8 @@ still have created a paid job. The script exits with code 9 instead of resubmitt
 | `transcribe` | `POST /audio/transcriptions` (`source_url` or `source_file`) | `source_url`, or `duration_seconds` (+ `platform` for TikTok) |
 | `transcribe --sync` | `POST /audio/transcriptions/sync` (multipart `source_file`, a short clip; the transcript is in the response, no job) | `model`, `duration_seconds` (or the file when its length is unknown) |
 | `embed` | `POST /embeddings` (JSON) | `input`, `model` |
+| `web search` | `POST /web/search` (JSON; results in the reply, no job) | the same body; the price comes back at the top level |
+| `web contents` | `POST /web/contents` (JSON; results in the reply, no job) | the same body; assumes every page can be read |
 | `boost` | `POST /prompts/enhancements` (multipart: `prompt`, `type`, `model_slug`, `image`) | same fields, no image |
 
 Free calls: `GET /models` (`filter[inference_types]=...`), `GET /jobs/{id}`, `GET /key`,

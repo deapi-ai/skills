@@ -17,7 +17,8 @@ over HTTPS only, and never sends the key with it.
 
 - **To `api.deapi.ai`:** the prompt and parameters of the job, and the files the user pointed
   to (multipart upload, streamed from disk). Media links (YouTube, X, Twitch, Kick, TikTok)
-  are passed to deAPI as text; deAPI fetches them, the script does not.
+  are passed to deAPI as text; deAPI fetches them, the script does not. The same holds
+  for `web search` queries and `web contents` URLs: deAPI searches and reads the pages.
 - **Price quotes** send only parameters and, where the API allows it, sizes and durations
   read from the file header instead of the file itself. Some quotes need the file (for
   example a media file whose length cannot be read).

@@ -16,6 +16,22 @@
   tools.
 - `tests/fixtures/openapi_limited.json`: endpoints in limited availability that the public
   spec does not list yet; the spec checks add them to the snapshot.
+- `deapi.py web search` and `web contents`: search the web, or read the text, excerpts or a
+  summary of known pages. Free quote first with the same body, cost limit as for every paid
+  command; the reply is saved as JSON and summarised per page (`status`, `reason`, preview).
+  Web search is in limited availability; accounts without access get a 404 (exit 7 with a
+  hint). The API's validation is passed on; nothing is checked locally.
+- `deapi-api`: `POST /api/v2/web/search` and `/web/contents` in `references/native-api.md`
+  (bodies, top-level price quotes, per-page status and `reason`, errors).
+- `references/mcp.md`: `web_search`, `web_contents` and their price tools.
+- `tests/fixtures/openapi.json` refreshed from the public spec (web endpoints, `alt_formats`).
+
+### Changed
+- Chat is never retried automatically: the examples turn the OpenAI SDKs' retries off for chat
+  (`max_retries=0`, `maxRetries: 0`), since every repeat is billed. `openai.md` also covers
+  `reasoning_effort` `none`/`minimal` (thinking off) and `invalid_value`, `reasoning_details`
+  of `seed-2.0-lite`, `seed-2.0-pro` and `seed-2.1-turbo`, the `temperature` range, and finds
+  chat models by `pricing`.
 
 ## 2.1.0 - 2026-11-23
 
@@ -29,10 +45,6 @@
 - `deapi` points chat requests to the OpenAI-compatible API; the script and the MCP tools still
   do media only.
 - README: the Hermes `deapi-provider` plugin for deAPI chat models, the Vercel AI SDK provider.
-- Chat is never retried automatically: the examples turn the OpenAI SDKs' retries off for chat
-  (`max_retries=0`, `maxRetries: 0`), since every repeat is billed. `openai.md` also covers
-  `reasoning_effort` `none`/`minimal` (thinking off) and `invalid_value`, `reasoning_details`
-  of `seed-2.0-lite`, `seed-2.0-pro` and `seed-2.1-turbo`, the `temperature` range, and finds chat models by `pricing`.
 
 ### Changed
 - `openai.md` no longer says `/v1/chat/completions` is not served; only `/v1/responses` is

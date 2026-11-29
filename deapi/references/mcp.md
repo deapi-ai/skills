@@ -152,8 +152,8 @@ embeddings are cheap, and the price comes back with the result.
   tool answers 422 on `source_file` (or `duration_seconds` for the price) with the current
   limit. It is in limited availability: accounts without access get a 404 or a 422 on
   `model`; use `audio_transcription` then too.
-- **Transcription language:** pass `lang` only when the spoken language is known; prefer the
-  default `WhisperLargeV3Ct2` (`WhisperLargeV3` ignores `lang`).
+- **Transcription language:** pass `lang` only when the spoken language is known; keep the
+  default `WhisperLargeV3Ct2`.
 - **Long transcripts** can be cut by the client's limit on tool results. Call the
   transcription tool with `return_result_in_response: false` and read the full transcript
   from `result_url`, if the client passes the link to the model.

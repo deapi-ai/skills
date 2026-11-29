@@ -127,8 +127,8 @@ print(t.text)
 ```
 
 - `WhisperLargeV3Ct2`: `json`, `text`, `verbose_json`, `diarized_json` (speakers `A`, `B`, …
-  stable only within one response), word timestamps. `WhisperLargeV3`: segments only; asking it
-  for words is 400 `timestamp_level_not_supported`.
+  stable only within one response), word timestamps. A model without word timestamps answers
+  `timestamp_granularities=["word"]` with 400 `timestamp_level_not_supported`.
 - `srt`/`vtt` are rejected; build subtitles from `verbose_json` segments.
 - `language` is passed to the model. `prompt`, `temperature` and `keywords[]` are accepted but
   have no effect. `stream`, `include[]`, `languages[]`, `chunking_strategy`, speaker references

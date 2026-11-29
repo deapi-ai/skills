@@ -200,9 +200,8 @@ available. Below, `deapi.py` stands for that path.
   https://docs.deapi.ai/architecture-and-security.md.
 - **Voice cloning:** only clone a voice the user owns or has permission to use.
 - **Transcription language:** `--lang` takes a 2-letter ISO 639-1 code. deAPI has no
-  translation endpoint; a wrong code gives a translation. `WhisperLargeV3` does not use
-  `lang`; prefer the default `WhisperLargeV3Ct2`, which also gives word timestamps,
-  speaker labels and TikTok.
+  translation endpoint; a wrong code gives a translation. Keep the default
+  `WhisperLargeV3Ct2`, which also gives word timestamps, speaker labels and TikTok.
 - **TikTok cannot be priced from the link.** Ask the user how long the video is and pass
   `--duration SEC`; never guess a length to get past the cost check.
 - **Never invent a link to get a quote.** For "how much would N minutes cost" without a

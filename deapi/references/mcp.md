@@ -86,12 +86,12 @@ script. The server does not store the key.
 
 ## Recommended tool set
 
-The server has 39 tools. If the client lets the user choose which are enabled (for example
+The server has 41 tools. If the client lets the user choose which are enabled (for example
 `tools.default_enabled` in a Hermes manifest), recommend these 29: the generation tools,
 job status, the model list, and the price tools for long or expensive jobs. Whether Claude
 Code can disable single tools of a server is not verified.
 
-Generation (18):
+Generation (18, plus `audio_transcription_sync` where the account has it):
 
 | Job | Tool | Script command |
 |---|---|---|
@@ -108,6 +108,7 @@ Generation (18):
 | Speech | `text_to_audio` | `tts` |
 | Music | `text_to_music` | `music` |
 | Transcribe an audio file | `audio_transcription` | `transcribe FILE` |
+| Short audio (up to 60 s, e.g. a voice note), text right away | `audio_transcription_sync` | `transcribe FILE --sync` |
 | Transcribe X Spaces | `audio_url_transcription` | `transcribe LINK` |
 | Transcribe a video file | `video_file_transcription` | `transcribe FILE` |
 | Transcribe a video link (YouTube, X, Twitch, Kick, TikTok) | `video_url_transcription` | `transcribe LINK` |
@@ -145,6 +146,11 @@ embeddings are cheap, and the price comes back with the result.
 - **TikTok cannot be quoted from the link.** `video_url_transcription_price` and
   `video_description_price` need `duration_seconds` with `platform: "tiktok"`: ask the user
   for the length. Set `platform` whenever you quote by duration; it changes the price.
+- **Synchronous transcription** (`audio_transcription_sync`, price:
+  `audio_transcription_sync_price`) returns the text in the same call, with no job to
+  check, for audio up to 60 s; it detects the language itself. It is in limited
+  availability: accounts without access get a 404 or a 422 on `model`. Then, and for
+  anything longer, use `audio_transcription`.
 - **Transcription language:** pass `lang` only when the spoken language is known; prefer the
   default `WhisperLargeV3Ct2` (`WhisperLargeV3` ignores `lang`).
 - **Long transcripts** can be cut by the client's limit on tool results. Call the

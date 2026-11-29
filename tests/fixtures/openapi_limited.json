@@ -1,0 +1,50 @@
+{
+ "_comment": "Endpoints in limited availability that the public spec (openapi.json) does not list yet. tools/check_openapi.py and tests/test_deapi_api.py add these paths to the snapshot. Remove an entry once the public spec has it.",
+ "paths": {
+  "/api/v2/audio/transcriptions/sync": {
+   "post": {
+    "operationId": "createSyncTranscription",
+    "summary": "Transcribe a short audio file (up to 60 s) and return the transcript in the response",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "required": ["model", "source_file"],
+        "properties": {
+         "model": {"type": "string"},
+         "source_file": {"type": "string", "format": "binary", "description": "Audio up to 60 s and 16 MB"},
+         "include_ts": {"type": "boolean"},
+         "ts_level": {"type": "string", "enum": ["segment", "word"]}
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/audio/transcriptions/sync/price": {
+   "post": {
+    "operationId": "estimateSyncTranscriptionPrice",
+    "summary": "Free price of a synchronous transcription",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "required": ["model"],
+        "properties": {
+         "model": {"type": "string"},
+         "duration_seconds": {"type": "number", "description": "Either duration_seconds or source_file"},
+         "source_file": {"type": "string", "format": "binary"}
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

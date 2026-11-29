@@ -47,6 +47,7 @@ still have created a paid job. The script exits with code 9 instead of resubmitt
 | `tts` | `POST /audio/speech` (multipart; `ref_audio` for a clone) | JSON without the recording |
 | `music` | `POST /audio/music` (multipart) | JSON without seed and format |
 | `transcribe` | `POST /audio/transcriptions` (`source_url` or `source_file`) | `source_url`, or `duration_seconds` (+ `platform` for TikTok) |
+| `transcribe --sync` | `POST /audio/transcriptions/sync` (multipart `source_file`, up to 60 s; the transcript is in the response, no job) | `model`, `duration_seconds` (or the file when its length is unknown) |
 | `embed` | `POST /embeddings` (JSON) | `input`, `model` |
 | `boost` | `POST /prompts/enhancements` (multipart: `prompt`, `type`, `model_slug`, `image`) | same fields, no image |
 

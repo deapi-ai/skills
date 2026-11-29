@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Added
+- `transcribe --sync`: synchronous transcription of a local file up to 60 s (voice notes,
+  short clips). One request returns the text, with no job to wait for; the language is
+  detected. Free quote first, as for every paid command. Synchronous transcription is in
+  limited availability; accounts without access get a 404 or a 422 on `model`, which the
+  script reports as exit 7 with a hint to run without `--sync`. The default is unchanged.
+- `deapi-api`: `POST /api/v2/audio/transcriptions/sync` in `references/native-api.md`
+  (fields, curl recipe, free price, response, errors and the fallback).
+- `references/mcp.md`: the `audio_transcription_sync` and `audio_transcription_sync_price`
+  tools.
+- `tests/fixtures/openapi_limited.json`: endpoints in limited availability that the public
+  spec does not list yet; the spec checks add them to the snapshot.
+
 ### Fixed
 - Hermes Agent MCP setup in `references/mcp.md` and `SKILL.md`: the server goes into
   `mcp_servers` in `config.yaml` with `Bearer ${DEAPI_API_KEY}`, as in the README. Hermes

@@ -5,6 +5,8 @@
   "audio_to_video_price",
   "audio_transcription",
   "audio_transcription_price",
+  "audio_transcription_sync",
+  "audio_transcription_sync_price",
   "audio_url_transcription",
   "audio_url_transcription_price",
   "check_job_status",

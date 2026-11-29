@@ -11,7 +11,9 @@
 3. --drift SPEC (URL or file): compare another spec, e.g. the live one, with
    the snapshot and print added/removed paths and request fields. Never fails.
 
-Snapshot: tests/fixtures/openapi.json (public spec, https://docs.deapi.ai/openapi.json).
+Snapshot: tests/fixtures/openapi.json (public spec, https://docs.deapi.ai/openapi.json),
+plus tests/fixtures/openapi_limited.json (endpoints in limited availability that the
+public spec does not list yet; not used for --drift).
 Usage: python tools/check_openapi.py [--spec FILE] [--drift URL_OR_FILE]
 """
 
@@ -33,6 +35,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "deapi", "scripts")
 SNAPSHOT = os.path.join(ROOT, "tests", "fixtures", "openapi.json")
+LIMITED = os.path.join(ROOT, "tests", "fixtures", "openapi_limited.json")
 sys.path.insert(0, SCRIPTS)
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 
@@ -44,6 +47,14 @@ def load_spec(source):
             return json.loads(resp.read().decode("utf-8"))
     with open(source, encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def with_limited(data):
+    """The spec plus the endpoints in limited availability (openapi_limited.json)."""
+    extra = load_spec(LIMITED)
+    data = dict(data)
+    data["paths"] = dict(data.get("paths") or {}, **extra["paths"])
+    return data
 
 
 class Spec(object):
@@ -215,7 +226,8 @@ def main(argv=None):
     parser.add_argument("--spec", default=SNAPSHOT)
     parser.add_argument("--drift", help="URL or file of a spec to compare with the snapshot")
     args = parser.parse_args(argv)
-    spec = Spec(load_spec(args.spec))
+    data = load_spec(args.spec)
+    spec = Spec(data if args.drift else with_limited(data))
     if args.drift:
         drift(spec, Spec(load_spec(args.drift)))
         return 0

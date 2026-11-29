@@ -26,6 +26,7 @@ Every job endpoint has a free quote at the same path plus `/price`.
 | Text to speech, voice clone, voice design | `POST /api/v2/audio/speech` | multipart |
 | Music | `POST /api/v2/audio/music` | multipart |
 | Transcription of a file or a link | `POST /api/v2/audio/transcriptions` | multipart |
+| Transcription of a short file, result in the response (limited availability, see [below](#synchronous-transcription)) | `POST /api/v2/audio/transcriptions/sync` | multipart |
 | Embeddings | `POST /api/v2/embeddings` | JSON |
 | Prompt booster (synchronous) | `POST /api/v2/prompts/enhancements` | multipart |
 
@@ -172,6 +173,74 @@ else:
 ```
 
 The model, size and steps above are an example; read them from the model card.
+
+## Synchronous transcription
+
+For short audio when the app needs the text right away (voice notes, spoken commands, a
+browser recording), `POST /api/v2/audio/transcriptions/sync` returns the transcript in the
+HTTP response: no job, no polling, no webhook. About 1.5 s for 10 s of audio. Use the
+asynchronous `POST /api/v2/audio/transcriptions` for anything longer than 60 s, for links and
+when you need `lang` or speaker labels.
+
+Synchronous transcription is in limited availability; accounts without access get a 404 or a
+422 on `model`. Keep the asynchronous path as the fallback.
+
+Multipart fields:
+
+| Field | Required | Values |
+|---|---|---|
+| `model` | yes | `FluidSpeechPro` |
+| `source_file` | yes | audio up to 60 s and 16 MB: AAC, MP3, MP4/M4A, OGG, WAV, WebM, FLAC (browser recordings in WebM or MP4 work) |
+| `include_ts` | no | `true` for timestamps (default `false`) |
+| `ts_level` | no | `segment` (default) or `word`; only with `include_ts=true` |
+
+There is no language field: the model detects the language (25 European languages) and
+returns it. Send `Accept: application/json`, or validation errors come back as a redirect.
+
+```bash
+# Free quote first: by length (or send source_file instead of duration_seconds).
+curl -sS https://api.deapi.ai/api/v2/audio/transcriptions/sync/price \
+  -H "Authorization: Bearer $DEAPI_API_KEY" -H "Accept: application/json" \
+  -F model=FluidSpeechPro -F duration_seconds=12
+# -> {"data": {"price": ...}}  (billed per second of audio)
+
+curl -sS https://api.deapi.ai/api/v2/audio/transcriptions/sync \
+  -H "Authorization: Bearer $DEAPI_API_KEY" -H "Accept: application/json" \
+  -F model=FluidSpeechPro -F source_file=@note.webm \
+  -F include_ts=true -F ts_level=word
+```
+
+Response 200:
+
+```json
+{"data": {
+  "request_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "transcription": "Good morning. This is a short test.",
+  "duration": 9.528,
+  "language": "en",
+  "price": 0.004,
+  "ts_level": "word",
+  "segments": [
+    {"start": 0, "end": 9.02, "text": "Good morning. This is a short test.",
+     "words": [{"word": "Good", "start": 0, "end": 0.32}, {"word": "morning.", "start": 0.32, "end": 0.9}]}
+  ]
+}}
+```
+
+- `ts_level` and `segments` are there only with `include_ts=true`; segment level has no
+  `words`. Words keep their punctuation, and a short clip can be a single segment.
+- `duration` (seconds, a float) is the billed length; `price` is what was charged, in USD.
+
+Errors (besides the table below):
+
+| HTTP | Body | What the app should do |
+|---|---|---|
+| 422 | `errors.source_file`: the audio is longer than 60 s | send it to `POST /api/v2/audio/transcriptions` (same field names) |
+| 422 | `errors.source_file`: empty, unreadable, wrong type or too large | fix the file |
+| 422 | `errors.model`: not available on the plan | no access to synchronous transcription: use the asynchronous endpoint |
+| 422 | `errors.balance` | top up |
+| 404 | (none) | no access to synchronous transcription: use the asynchronous endpoint |
+| 429 | (none) | rate limit, shared with the other transcription requests |
 
 ## Errors
 

@@ -211,6 +211,25 @@ file ("how much for a 2-hour YouTube video?") is `transcribe --duration 7200 --p
 youtube --quote`; never invent a link for it. Result: `text_file`, `preview`,
 `language`, `segments`, `speakers`, and `subtitles_file` when asked.
 
+**`--sync`: short clips, text at once.** For a local file of up to 60 s (16 MB) when the user
+wants the text right away (a voice note, a spoken command): `deapi.py transcribe note.ogg
+--sync`. One request returns the transcript; there is no job to wait for (about 1.5 s for
+10 s of audio). It takes AAC, MP3, M4A, OGG, WAV, WebM, FLAC and MP4, detects the language
+itself (25 European languages) and is billed per second of audio. Without `--sync` the
+command works as before; use that for anything longer than 60 s and for links.
+
+| With `--sync` | Meaning |
+|---|---|
+| `--timestamps`, `--ts-level segment\|word` | Timestamps (no `char`). |
+| `--subtitles srt\|vtt` | As above. |
+| `--duration SEC --quote` without a source | The price for that length (up to 60 s). |
+| `--lang`, `--diarize`, `--metadata`, links | Refused (exit 2): run without `--sync`. |
+
+Synchronous transcription is in limited availability; accounts without access get a 404 or
+a 422 on `model`. The script reports both as exit 7 with a hint: **run the same command
+without `--sync`**, which is the normal transcription. A file found longer than 60 s stops
+with exit 2 before anything is sent.
+
 ## Text
 
 ### `embed` — text embeddings

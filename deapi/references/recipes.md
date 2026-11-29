@@ -103,6 +103,11 @@ song.txt --duration 60 --bpm 120 --key "E minor" --vocal-lang en`.
 
 ## Transcription
 
+**Voice note or short clip, text right away:** `deapi.py transcribe note.ogg --sync` (fast
+transcription of a short local clip; longer audio goes without `--sync`). If it ends with
+exit 7 and a hint about limited availability or length, run the same command without
+`--sync`.
+
 **Subtitles:** `deapi.py transcribe talk.mp4 --subtitles srt` (built locally from
 the timed segments, no extra cost). Add `--diarize` for speaker labels.
 

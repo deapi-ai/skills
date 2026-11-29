@@ -6,6 +6,8 @@ request is recorded in ``fake.calls``. Defaults:
 - GET  /api/v2/models          -> tests/fixtures/models.json (filter honoured)
 - POST /api/v2/<...>/price     -> {"data": {"price": fake.price, "is_estimated": false}}
 - POST /api/v2/<...>           -> {"data": {"request_id": <uuid>}}; the job is done at once
+- POST /api/v2/audio/transcriptions/sync -> the transcript itself (fake.result_text or a
+  sample), with segments when include_ts is set
 - GET  /api/v2/jobs/<id>       -> the job (result_url on the results host)
 - GET  https://results.example.test/... -> a small file (Content-Type by extension)
 - GET  /api/v2/key             -> tests/fixtures/key.json
@@ -197,6 +199,8 @@ class FakeAPI(object):
             if call.path == "/api/v2/prompts/enhancements/price":
                 return 200, {"price": self.price}
             return 200, {"data": {"price": self.price, "is_estimated": self.is_estimated}}
+        if call.method == "POST" and call.path == "/api/v2/audio/transcriptions/sync":
+            return 200, {"data": self.sync_transcript(call)}
         if call.method == "POST" and call.path == "/api/v2/prompts/enhancements":
             return 200, {"prompt": "an improved prompt", "negative_prompt": None}
         if call.method == "POST" and call.path.startswith("/api/v2/"):
@@ -206,6 +210,19 @@ class FakeAPI(object):
         if call.method == "GET" and call.path == "/v1/models":
             return 200, {"object": "list", "data": [{"id": "Flux1schnell", "object": "model"}]}
         return 404, {"message": "No fake route for %s %s" % (call.method, call.path)}
+
+    def sync_transcript(self, call):
+        text = self.result_text if isinstance(self.result_text, str) else "Hello there."
+        data = {"request_id": str(uuid.uuid4()), "transcription": text, "duration": 2.0,
+                "language": "en", "price": self.price}
+        if call.field("include_ts") in ("1", "true"):
+            level = call.field("ts_level") or "segment"
+            segment = {"start": 0, "end": 1.5, "text": text}
+            if level == "word":
+                segment["words"] = [{"word": w, "start": i * 0.5, "end": i * 0.5 + 0.4}
+                                    for i, w in enumerate(text.split())]
+            data.update(ts_level=level, segments=[segment])
+        return data
 
     def done_job(self, request_id):
         job = {"status": "done", "progress": 100, "price": {"amount": self.price,

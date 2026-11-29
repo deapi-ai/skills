@@ -65,6 +65,8 @@ def load_json(path):
 
 
 SPEC = load_json(os.path.join(FIXTURES, "openapi.json"))
+# Endpoints in limited availability that the public spec does not list yet.
+SPEC["paths"].update(load_json(os.path.join(FIXTURES, "openapi_limited.json"))["paths"])
 
 
 def load_module(name, path):

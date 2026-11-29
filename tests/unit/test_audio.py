@@ -568,6 +568,122 @@ class TranscribeTests(AudioTest):
         self.assertIn("empty", res.err)
 
 
+class SyncTranscribeTests(AudioTest):
+    """transcribe --sync: one request, the transcript in the reply, no job to poll."""
+
+    def test_short_file_transcribed_at_once(self):
+        path = self.wav("note.wav", seconds=2.0)
+        res = self.run_cli("transcribe", path, "--sync")
+        self.assertEqual(res.code, 0, res.err)
+        self.assertTrue(res.json["sync"])
+        self.assertEqual(res.json["model"], audio.SYNC_MODEL)
+        quote, sub = self.quote(), self.submission()
+        self.assertEqual(quote.path, "/api/v2/audio/transcriptions/sync/price")
+        self.assertEqual(quote.files, {})
+        self.assertAlmostEqual(float(quote.field("duration_seconds")), 2.0)
+        self.assertEqual(sub.path, "/api/v2/audio/transcriptions/sync")
+        self.assertIn("source_file", sub.files)
+        self.assertEqual(set(sub.params()), {"model", "source_file"})
+        self.assertEqual(self.fake.calls_to("GET", r"/jobs/"), [])
+        self.assertEqual(res.json["preview"], "Hello there.")
+        self.assertEqual(res.json["language"], "en")
+        self.assertEqual(res.json["price"], self.fake.price)
+        self.assertTrue(res.json["text_file"].endswith(".json"))
+        with open(res.json["text_file"], encoding="utf-8") as handle:
+            doc = json.load(handle)
+        self.assertEqual(doc["text"], "Hello there.")
+
+    def test_default_stays_asynchronous(self):
+        res = self.run_cli("transcribe", self.wav("note.wav"), "--quote")
+        self.assertEqual(res.code, 0, res.err)
+        self.assertEqual(self.quote().path, "/api/v2/audio/transcriptions/price")
+        self.assertNotIn("sync", res.json)
+
+    def test_word_timestamps_and_subtitles(self):
+        res = self.run_cli("transcribe", self.wav("note.wav"), "--sync", "--ts-level", "word",
+                           "--subtitles", "srt")
+        self.assertEqual(res.code, 0, res.err)
+        sub = self.submission()
+        self.assertEqual((sub.field("include_ts"), sub.field("ts_level")), ("1", "word"))
+        self.assertEqual(res.json["segments"], 1)
+        with open(res.json["subtitles_file"], encoding="utf-8") as handle:
+            self.assertIn("00:00:00,000 --> 00:00:01,500\nHello there.", handle.read())
+
+    def test_quote_only_and_by_length(self):
+        res = self.run_cli("transcribe", self.wav("note.wav"), "--sync", "--quote")
+        self.assertEqual(res.code, 0, res.err)
+        self.assertTrue(res.json["quote_only"])
+        self.assertEqual(self.fake.submissions(), [])
+        res = self.run_cli("transcribe", "--duration", "30", "--sync", "--quote")
+        self.assertEqual(res.code, 0, res.err)
+        quote = self.quote()
+        self.assertEqual(quote.path, "/api/v2/audio/transcriptions/sync/price")
+        self.assertEqual((quote.field("model"), quote.field("duration_seconds")),
+                         (audio.SYNC_MODEL, "30.0"))
+        self.assertEqual(self.fake.submissions(), [])
+
+    def test_length_limit_left_to_the_api(self):
+        # No limit in the script: the length goes to the price endpoint, whose 422 names
+        # the current limit; the script passes it on with the way out.
+        self.fake.route("POST", r"/transcriptions/sync/price$", (422, {
+            "message": "The duration seconds field must not be greater than 60.",
+            "errors": {"duration_seconds": ["The duration seconds field must not be greater "
+                                            "than 60."]}}))
+        for argv in ([self.wav("long.wav", seconds=61)], ["--duration", "90", "--quote"]):
+            res = self.run_cli("transcribe", *(argv + ["--sync"]))
+            self.assertEqual(res.code, core.EXIT_VALIDATION, argv)
+            self.assertIn("greater than 60", res.error["message"])
+            self.assertIn("without --sync", res.error["hint"])
+            self.assertIsNotNone(self.quote().field("duration_seconds"))
+        self.assertEqual(self.fake.submissions(), [])
+
+    def test_large_file_left_to_the_api(self):
+        path = self.write("big.mp3", b"ID3\x03" + b"\x00" * (17 * 1024 * 1024))
+        res = self.run_cli("transcribe", path, "--sync")
+        self.assertEqual(res.code, 0, res.err)
+        self.assertIn("source_file", self.submission().files)
+
+    def test_unsupported_inputs_refused(self):
+        for argv in (["https://www.youtube.com/watch?v=abc"],
+                     [self.wav("a.wav"), "--lang", "en"],
+                     [self.wav("b.wav"), "--diarize"],
+                     [self.wav("c.wav"), "--ts-level", "char"],
+                     []):
+            res = self.run_cli("transcribe", *(argv + ["--sync"]))
+            self.assertEqual(res.code, core.EXIT_USAGE, (argv, res.err))
+        self.no_posts()
+
+    def test_not_available_for_the_account(self):
+        self.fake.route("POST", r"/transcriptions/sync/price$", (404, {"message": "Not Found"}))
+        res = self.run_cli("transcribe", self.wav("note.wav"), "--sync")
+        self.assertEqual(res.code, core.EXIT_VALIDATION)
+        self.assertIn("without --sync", res.error["hint"])
+        self.assertEqual(self.fake.submissions(), [])
+
+    def test_model_not_on_plan(self):
+        self.fake.route("POST", r"/transcriptions/sync$", (422, {
+            "message": "The given data was invalid.",
+            "errors": {"model": ["This model is not available on your plan."]}}))
+        res = self.run_cli("transcribe", self.wav("note.wav"), "--sync")
+        self.assertEqual(res.code, core.EXIT_VALIDATION)
+        self.assertIn("limited availability", res.error["hint"])
+        self.assertIn("without --sync", res.error["hint"])
+
+    def test_too_long_by_the_api(self):
+        path = self.write("odd.mp3", b"ID3\x03" + b"\x00" * 64)    # length unknown here
+        self.fake.route("POST", r"/transcriptions/sync$", (422, {
+            "message": "The given data was invalid.",
+            "errors": {"source_file": ["The audio is 66.7 s long; synchronous transcription "
+                                       "takes up to 60 s. Use /api/v2/audio/transcriptions "
+                                       "for longer audio."]}}))
+        res = self.run_cli("transcribe", path, "--sync")
+        self.assertEqual(res.code, core.EXIT_VALIDATION)
+        self.assertIn("source_file", self.quote().files)
+        self.assertIn("66.7 s long", res.error["message"])
+        self.assertIn("too long", res.error["hint"])
+        self.assertIn("without --sync", res.error["hint"])
+
+
 class SubtitleUnitTests(unittest.TestCase):
     def test_stamp_rounding(self):
         self.assertEqual(audio._stamp(59.9996, ","), "00:01:00,000")

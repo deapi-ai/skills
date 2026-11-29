@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `transcribe --sync`: fast transcription of short audio clips (voice notes, spoken
+  commands). One request returns the text, with no job to wait for; the language is
+  detected. Longer audio stays with the regular transcription (without `--sync`). Free quote
+  first, as for every paid command; the API's limits are passed on, not checked by the
+  script. Synchronous transcription is in limited availability; accounts without access get
+  a 404 or a 422 on `model`, which the script reports as exit 7 with a hint to run without
+  `--sync`. The default is unchanged.
+- `deapi-api`: `POST /api/v2/audio/transcriptions/sync` in `references/native-api.md`
+  (fields, curl recipe, free price, response, errors and the fallback).
+- `references/mcp.md`: the `audio_transcription_sync` and `audio_transcription_sync_price`
+  tools.
+- `tests/fixtures/openapi_limited.json`: endpoints in limited availability that the public
+  spec does not list yet; the spec checks add them to the snapshot.
+
 ## 2.1.0 - 2026-11-23
 
 ### Added

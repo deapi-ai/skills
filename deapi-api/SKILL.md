@@ -58,7 +58,7 @@ Not this skill:
 | The app has or needs | Use |
 |---|---|
 | The OpenAI SDK, LiteLLM, LangChain, LlamaIndex or the Vercel AI SDK; image generation and edits, speech, transcription of uploaded files, embeddings, text-to-video | OpenAI-compatible API, `https://oai.deapi.ai/v1` (`references/openai.md`) |
-| Webhooks, price quotes, OCR, background removal, upscaling, music, audio-to-video, video description, transcription of YouTube/X/Twitch/Kick/TikTok links, fast transcription of short audio clips (synchronous), voice cloning, prompt booster, partner models, usage per key | Native API v2, `https://api.deapi.ai/api/v2` (`references/native-api.md`) |
+| Web search and page contents (limited availability), webhooks, price quotes, OCR, background removal, upscaling, music, audio-to-video, video description, transcription of YouTube/X/Twitch/Kick/TikTok links, fast transcription of short audio clips (synchronous), voice cloning, prompt booster, partner models, usage per key | Native API v2, `https://api.deapi.ai/api/v2` (`references/native-api.md`) |
 | Live progress and previews in a UI | Native API + WebSockets (`references/websockets.md`) |
 
 Both use the same key (`sk-dp-<id>-<secret>`) in `Authorization: Bearer …`. One app can use

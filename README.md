@@ -154,6 +154,7 @@ python3 deapi/scripts/deapi.py account
 | `describe` | Scenes and events of a video file or link | paid |
 | `tts`, `music` | Speech (preset voice, cloned voice, designed voice); music with or without lyrics | paid |
 | `embed`, `boost` | Text embeddings; a better generation prompt | paid |
+| `web search`, `web contents` | Search the web; read the text, excerpts or a summary of known pages (limited availability) | paid |
 | `models`, `status`, `account` (alias `balance`), `doctor` | Model catalog, job status and download, key limits and usage, setup check | free |
 
 Every paid command takes `--quote` (free price, nothing submitted), `--max-cost`, `--model` and

@@ -16,6 +16,15 @@
   tools.
 - `tests/fixtures/openapi_limited.json`: endpoints in limited availability that the public
   spec does not list yet; the spec checks add them to the snapshot.
+- `deapi.py web search` and `web contents`: search the web, or read the text, excerpts or a
+  summary of known pages. Free quote first with the same body, cost limit as for every paid
+  command; the reply is saved as JSON and summarised per page (`status`, `reason`, preview).
+  Web search is in limited availability; accounts without access get a 404 (exit 7 with a
+  hint). The API's validation is passed on; nothing is checked locally.
+- `deapi-api`: `POST /api/v2/web/search` and `/web/contents` in `references/native-api.md`
+  (bodies, top-level price quotes, per-page status and `reason`, errors).
+- `references/mcp.md`: `web_search`, `web_contents` and their price tools.
+- `tests/fixtures/openapi.json` refreshed from the public spec (web endpoints, `alt_formats`).
 
 ### Fixed
 - Hermes Agent MCP setup in `references/mcp.md` and `SKILL.md`: the server goes into

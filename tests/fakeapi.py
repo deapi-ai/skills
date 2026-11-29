@@ -11,6 +11,9 @@ request is recorded in ``fake.calls``. Defaults:
 - GET  /api/v2/jobs/<id>       -> the job (result_url on the results host)
 - GET  https://results.example.test/... -> a small file (Content-Type by extension)
 - GET  /api/v2/key             -> tests/fixtures/key.json
+- POST /api/v2/web/search, /api/v2/web/contents -> results in the reply (price quotes at
+  the top level, as the API sends them); a URL with "unreachable" in it comes back as
+  status "unknown" with reason "fetch_failed"
 
 Override any route with ``fake.route(method, regex, response_or_callable)``.
 Responses are ``(status, body_dict_or_bytes, headers_dict)`` tuples or a callable
@@ -196,11 +199,15 @@ class FakeAPI(object):
                 job = job.pop(0) if len(job) > 1 else job[0]
             return 200, {"data": job}
         if call.method == "POST" and call.path.endswith("/price"):
-            if call.path == "/api/v2/prompts/enhancements/price":
+            if call.path in ("/api/v2/prompts/enhancements/price", "/api/v2/web/search/price",
+                             "/api/v2/web/contents/price"):
                 return 200, {"price": self.price}
             return 200, {"data": {"price": self.price, "is_estimated": self.is_estimated}}
         if call.method == "POST" and call.path == "/api/v2/audio/transcriptions/sync":
             return 200, {"data": self.sync_transcript(call)}
+
+        if call.method == "POST" and call.path in ("/api/v2/web/search", "/api/v2/web/contents"):
+            return 200, self.web_reply(call)
         if call.method == "POST" and call.path == "/api/v2/prompts/enhancements":
             return 200, {"prompt": "an improved prompt", "negative_prompt": None}
         if call.method == "POST" and call.path.startswith("/api/v2/"):
@@ -223,6 +230,31 @@ class FakeAPI(object):
                                     for i, w in enumerate(text.split())]
             data.update(ts_level=level, segments=[segment])
         return data
+
+    def web_reply(self, call):
+        body = call.json or {}
+        if call.path.endswith("/search"):
+            wanted = body.get("include") or {}
+            urls = ["https://example.com/%d" % i for i in range(1, 3)]
+        else:
+            wanted = body
+            urls = body.get("urls") or []
+        results = []
+        for url in urls:
+            if "unreachable" in url:
+                results.append({"url": url, "status": "unknown", "reason": "fetch_failed"})
+                continue
+            page = {"url": url, "title": "Page " + url.rsplit("/", 1)[-1]}
+            if call.path.endswith("/contents"):
+                page["status"] = "ok"
+            if wanted.get("text"):
+                page["text"] = "Synthetic page text about the query."
+            if wanted.get("excerpts"):
+                page["excerpts"] = ["The most relevant passage."]
+            if wanted.get("summary"):
+                page["summary"] = "A short summary of the page."
+            results.append(page)
+        return {"request_id": str(uuid.uuid4()), "cost": self.price, "results": results}
 
     def done_job(self, request_id):
         job = {"status": "done", "progress": 100, "price": {"amount": self.price,

@@ -41,6 +41,10 @@
   "video_upscale",
   "video_upscale_price",
   "video_url_transcription",
-  "video_url_transcription_price"
+  "video_url_transcription_price",
+  "web_contents",
+  "web_contents_price",
+  "web_search",
+  "web_search_price"
  ]
 }

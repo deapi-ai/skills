@@ -179,8 +179,8 @@ The model, size and steps above are an example; read them from the model card.
 Fast transcription of short audio clips, for when the app needs the text right away (voice
 notes, spoken commands, a browser recording): `POST /api/v2/audio/transcriptions/sync`
 returns the transcript in the HTTP response, with no job, polling or webhook. About 1.5 s for
-10 s of audio. Clips are currently limited to 60 s and 16 MB (see https://docs.deapi.ai; the API sets the
-limits and may change them, so do not hardcode them: handle the 422). **Longer audio goes
+10 s of audio. The API sets the length and size limits and may change them (current values:
+https://docs.deapi.ai), so do not hardcode them: handle the 422. **Longer audio goes
 to the asynchronous `POST /api/v2/audio/transcriptions`**, as do links and jobs that need
 `lang` or speaker labels.
 
@@ -196,8 +196,8 @@ Multipart fields:
 | `include_ts` | no | `true` for timestamps (default `false`) |
 | `ts_level` | no | `segment` (default) or `word`; only with `include_ts=true` |
 
-There is no language field: the model detects the language (25 European languages) and
-returns it. Send `Accept: application/json`, or validation errors come back as a redirect.
+There is no language field: the model detects the language and returns it. Send
+`Accept: application/json`, or validation errors come back as a redirect.
 
 ```bash
 # Free quote first: by length (or send source_file instead of duration_seconds).

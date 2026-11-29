@@ -215,7 +215,7 @@ youtube --quote`; never invent a link for it. Result: `text_file`, `preview`,
 short local clip right away (a voice note, a spoken command): `deapi.py transcribe note.ogg
 --sync`. One request returns the transcript; there is no job to wait for (about 1.5 s for
 10 s of audio). It takes AAC, MP3, M4A, OGG, WAV, WebM, FLAC and MP4, detects the language
-itself (25 European languages) and is billed per second of audio. The clip length is
+itself and is billed per second of audio. The clip length is
 currently limited to 60 s (the API sets the limit and may change it; see https://docs.deapi.ai).
 **Longer audio and links go without `--sync`**: the command then works as before.
 

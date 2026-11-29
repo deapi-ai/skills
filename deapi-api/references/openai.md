@@ -68,7 +68,9 @@ Each response has `X-Request-Id` (quote it to support) and job endpoints add
 ### Chat completions (LLMs)
 
 ```python
-reply = deapi.chat.completions.create(
+chat = deapi.with_options(max_retries=0)   # a retried chat call is billed again
+
+reply = chat.chat.completions.create(
     model="qwen3.8-flash",
     messages=[{"role": "user", "content": "Explain vector embeddings in two sentences."}],
     max_tokens=2000,           # includes reasoning tokens
@@ -81,7 +83,7 @@ print(reply.usage.cost)        # USD charged for this call (a deAPI field)
 Streamed, with the cost in the last chunk:
 
 ```python
-stream = deapi.chat.completions.create(
+stream = chat.chat.completions.create(
     model="qwen3.8-flash",
     messages=[{"role": "user", "content": "Write a haiku about GPUs."}],
     stream=True,
@@ -98,7 +100,7 @@ Chat models this key can call, with prices per million tokens:
 
 ```python
 for m in deapi.models.list().data:
-    if getattr(m, "context_length", None):       # only chat entries have it
+    if getattr(m, "pricing", None):              # only chat entries have it
         pricing = m.pricing                       # USD per token, decimal strings
         print(m.id, m.context_length,
               float(pricing["prompt"]) * 1e6, float(pricing["completion"]) * 1e6)
@@ -107,8 +109,9 @@ for m in deapi.models.list().data:
 - **Models:** 13 at the time of writing (`deepseek-v4.1-flash`, `deepseek-v4.1-flash:economy`,
   `glm-5.3`, `glm-5.3-flash`, `gpt-6-luna`, `hy3`, `kimi-k3`, `qwen3.8-flash`, `qwen3.8-max`,
   `seed-2.0-lite`, `seed-2.0-mini`, `seed-2.0-pro`, `seed-2.1-turbo`), available to every account.
-  Build on `GET /v1/models`: chat entries are the ones with `context_length`, and they carry
-  `pricing` (`prompt`, `completion`, `input_cache_read`, `input_cache_write` where billed),
+  Build on `GET /v1/models`: chat entries are the ones with `pricing` (`prompt`,
+  `completion`, `input_cache_read`, `input_cache_write` where billed; USD per token), and they
+  carry `context_length`,
   `top_provider.max_completion_tokens`, `architecture.input_modalities` and
   `supported_parameters`. They are not in the native `GET /api/v2/models`.
   `deepseek-v4.1-flash:economy` is the same model at a lower price; pass the whole ID.
@@ -118,16 +121,19 @@ for m in deapi.models.list().data:
   at the cached price. To cap a call, set `max_tokens` and compute the worst case from
   `pricing`. Store `usage.cost` per call for your own accounting.
 - **Reasoning:** `reasoning_effort` (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`)
-  as far as the model accepts it: `glm-5.3` takes only `low`, `high` and `max` (thinking cannot
-  be turned off), `gpt-6-luna` has no `minimal`; a level the model lacks is 400
-  `unsupported_value`, and the message lists the accepted ones. Thinking comes back in
-  `message.reasoning_content` (`delta.reasoning_content` when streamed) and is billed as output.
+  as far as the model accepts it; `none` and `minimal` turn thinking off. `glm-5.3` takes only
+  `low`, `high` and `max` (thinking cannot be turned off), `gpt-6-luna` has no `minimal`; a
+  level the model lacks is a 400 whose message lists the accepted ones, and a value outside
+  the list is 400 `invalid_value`. Thinking comes back in `message.reasoning_content`
+  (`delta.reasoning_content` when streamed) and is billed as output. The `seed-2.x` models
+  also return `reasoning_details`: send it back with the assistant message in the next turn.
   `max_tokens` covers thinking and answer together: a low cap can return an empty `content`
   with `finish_reason: "length"`, and that call is still billed.
 - **Parameters:** a field missing from the model's `supported_parameters` is rejected (400
   `unsupported_parameter`), not dropped. `n` must be 1; `logprobs` is rejected. `json_object`
   works everywhere, `json_schema` only where `supported_parameters` has `structured_outputs`
-  (not `glm-5.3`). `stop` is missing on `glm-5.3` and `gpt-6-luna`. `kimi-k3` accepts only
+  (not `glm-5.3`). `stop` is missing on `glm-5.3` and `gpt-6-luna`. `temperature` is 0-2;
+  `kimi-k3` accepts only
   `temperature` 0, 0.6 or 1, `top_p` 0.95 and `presence_penalty`/`frequency_penalty` 0; other
   values return 400 `unsupported_value`.
 - **Tools:** OpenAI function calling (`tools`, `tool_choice`, `parallel_tool_calls`); on
@@ -138,7 +144,11 @@ for m in deapi.models.list().data:
   base64 `data:` URLs; a public URL the provider cannot fetch is 400 `invalid_image_url`.
 - Chat does not go through the GPU job queue: answers take seconds, and the 900 s timeout above
   is only needed for media jobs.
-- `Idempotency-Key` is ignored here: a repeated request is a second, billed call.
+- **Never retry a chat call automatically.** `Idempotency-Key` is ignored here, so every
+  repeat is a second, billed call. The OpenAI SDKs retry 5xx answers and dropped connections
+  twice by default: turn that off for chat (`with_options(max_retries=0)` in Python,
+  `{ maxRetries: 0 }` as the request options in Node) and retry only where the app decides
+  a second charge is acceptable.
 
 ### Embeddings
 
@@ -261,7 +271,8 @@ OpenAI envelope: `{"error": {"message", "type", "param"?, "code"?}}`. Branch on 
 | 503 | `upstream_unavailable` | no capacity | yes, with backoff |
 | 504 | `upstream_timeout` | job outlived the wait window | yes, with an `Idempotency-Key` |
 
-- The SDKs retry 5xx and honour `Retry-After` and `X-Should-Retry`. On a daily limit
+- The SDKs retry 5xx and honour `Retry-After` and `X-Should-Retry` (turn that off for chat,
+  see above). On a daily limit
   (`Retry-After` over 120 s) `X-Should-Retry: false` stops the SDK; schedule the retry yourself.
 - `X-RateLimit-*` headers come only with a 429 here. To watch the remaining allowance, read the
   headers of native API responses.

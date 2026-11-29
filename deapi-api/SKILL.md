@@ -45,7 +45,9 @@ Not this skill:
    (or `GET /v1/models` for the OpenAI-compatible API, the only list with chat models). The list
    depends on the account's plan. Do not copy limits or prices into code.
 5. **Branch on `code` and status, never on `message`.** A job POST that got a 5xx or lost its
-   connection may still have created a paid job: do not retry it blindly.
+   connection may still have created a paid job: do not retry it blindly. Never retry a chat
+   completion automatically: each repeat is billed again, so turn the SDK's retries off for
+   chat (`max_retries=0` / `maxRetries: 0`).
 6. **Result links are pre-signed and expire.** Download them without an `Authorization` header,
    promptly. `GET /api/v2/jobs/{id}` returns a fresh link.
 7. **Webhooks: verify the HMAC on the raw body, deduplicate by delivery ID, answer 2xx within
@@ -126,8 +128,9 @@ mock on `127.0.0.1`/`localhost`, which is how the repository tests run them).
   client for deAPI.
 - Chat goes only through `/v1/chat/completions`: there is no `/v1/responses` and no native chat
   endpoint. Frameworks that default to the Responses API need their chat-completions mode.
-- Chat ignores `Idempotency-Key`: a retried chat request is billed again. A field the model
-  does not list in `supported_parameters` is a 400, not silently dropped.
+- Chat ignores `Idempotency-Key`: a retried chat request, also one the SDK retries on its
+  own, is billed again. A field the model does not list in `supported_parameters` is a 400,
+  not silently dropped.
 - `pip install deapi` installs an unrelated package. The Python SDK installs from GitHub.
 - Partner models (`status: test_model`, for example `gpt-image-*`) exist only on the native API,
   their quotes are estimates (`is_estimated: true`) and their final price can differ.

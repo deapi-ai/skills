@@ -37,11 +37,11 @@ export async function listModels(client: OpenAI): Promise<string[]> {
 export async function chat(client: OpenAI, prompt: string, model = "qwen3.8-flash",
                            maxTokens = 2000): Promise<{ text: string; cost: number | null }> {
   // Streamed; the last chunk (stream_options.include_usage) carries usage.cost in USD.
-  // max_tokens includes reasoning tokens.
+  // max_tokens includes reasoning tokens. No automatic retries: every chat request is billed.
   const stream = await client.chat.completions.create({
     model, messages: [{ role: "user", content: prompt }], max_tokens: maxTokens,
     stream: true, stream_options: { include_usage: true },
-  });
+  }, { maxRetries: 0 });
   let text = "";
   let cost: number | null = null;
   for await (const chunk of stream) {

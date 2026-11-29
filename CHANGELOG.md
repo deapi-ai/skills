@@ -12,6 +12,10 @@
 - `deapi` points chat requests to the OpenAI-compatible API; the script and the MCP tools still
   do media only.
 - README: the Hermes `deapi-provider` plugin for deAPI chat models, the Vercel AI SDK provider.
+- Chat is never retried automatically: the examples turn the OpenAI SDKs' retries off for chat
+  (`max_retries=0`, `maxRetries: 0`), since every repeat is billed. `openai.md` also covers
+  `reasoning_effort` `none`/`minimal` (thinking off) and `invalid_value`, `reasoning_details`
+  of the `seed-2.x` models, the `temperature` range, and finds chat models by `pricing`.
 
 ### Changed
 - `openai.md` no longer says `/v1/chat/completions` is not served; only `/v1/responses` is

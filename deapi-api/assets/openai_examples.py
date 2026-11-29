@@ -49,21 +49,24 @@ def list_models(client):
 
 
 def chat_models(client):
-    """Chat models (the entries with context_length) and their prices per million tokens."""
+    """Chat models (the entries with pricing) and their prices per million tokens."""
     found = {}
     for m in client.models.list().data:
-        if getattr(m, "context_length", None):
-            pricing = getattr(m, "pricing", None) or {}
-            found[m.id] = {"context_length": m.context_length,
+        pricing = getattr(m, "pricing", None)
+        if pricing:
+            found[m.id] = {"context_length": getattr(m, "context_length", None),
                            "input_per_1m": float(pricing.get("prompt", 0)) * 1e6,
                            "output_per_1m": float(pricing.get("completion", 0)) * 1e6}
     return found
 
 
 def chat(client, prompt, model="qwen3.8-flash", max_tokens=2000, reasoning_effort=None):
-    """Stream an answer; return (text, cost in USD). max_tokens includes reasoning tokens."""
+    """Stream an answer; return (text, cost in USD). max_tokens includes reasoning tokens.
+
+    No automatic retries: deAPI bills every chat request, repeats included.
+    """
     extra = {"reasoning_effort": reasoning_effort} if reasoning_effort else {}
-    stream = client.chat.completions.create(
+    stream = client.with_options(max_retries=0).chat.completions.create(
         model=model, messages=[{"role": "user", "content": prompt}], max_tokens=max_tokens,
         stream=True, stream_options={"include_usage": True},   # the last chunk carries the cost
         **extra)

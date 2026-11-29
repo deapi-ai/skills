@@ -15,7 +15,7 @@
 - Chat is never retried automatically: the examples turn the OpenAI SDKs' retries off for chat
   (`max_retries=0`, `maxRetries: 0`), since every repeat is billed. `openai.md` also covers
   `reasoning_effort` `none`/`minimal` (thinking off) and `invalid_value`, `reasoning_details`
-  of the `seed-2.x` models, the `temperature` range, and finds chat models by `pricing`.
+  of `seed-2.0-lite`, `seed-2.0-pro` and `seed-2.1-turbo`, the `temperature` range, and finds chat models by `pricing`.
 
 ### Changed
 - `openai.md` no longer says `/v1/chat/completions` is not served; only `/v1/responses` is

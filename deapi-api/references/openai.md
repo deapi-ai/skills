@@ -125,8 +125,9 @@ for m in deapi.models.list().data:
   `low`, `high` and `max` (thinking cannot be turned off), `gpt-6-luna` has no `minimal`; a
   level the model lacks is a 400 whose message lists the accepted ones, and a value outside
   the list is 400 `invalid_value`. Thinking comes back in `message.reasoning_content`
-  (`delta.reasoning_content` when streamed) and is billed as output. The `seed-2.x` models
-  also return `reasoning_details`: send it back with the assistant message in the next turn.
+  (`delta.reasoning_content` when streamed) and is billed as output. `seed-2.0-lite`,
+  `seed-2.0-pro` and `seed-2.1-turbo` also return `reasoning_details`: send it back with the
+  assistant message in the next turn.
   `max_tokens` covers thinking and answer together: a low cap can return an empty `content`
   with `finish_reason: "length"`, and that call is still billed.
 - **Parameters:** a field missing from the model's `supported_parameters` is rejected (400

@@ -54,8 +54,9 @@ SUBTITLE_CUE = 2 * SUBTITLE_LINE
 SYNC_PATH = "/api/v2/audio/transcriptions/sync"
 SYNC_MODEL = "FluidSpeechPro"   # the endpoint's model (not in the catalog); --model overrides it
 SYNC_TS_LEVELS = ("segment", "word")
-SYNC_FALLBACK = ("Longer audio needs the regular transcription: run the same command "
-                 "without --sync.")
+SYNC_TOO_LONG = ("If the audio is too long for fast transcription, run the same command "
+                 "without --sync (regular transcription). Otherwise fix the file as the "
+                 "message says.")
 SYNC_UNAVAILABLE = ("Synchronous transcription is in limited availability; accounts without "
                     "access get a 404 or a 422 on `model`. Run the same command without "
                     "--sync (the regular transcription).")
@@ -1000,8 +1001,7 @@ def _run_sync(ctx, job, args):
             exc.hint = SYNC_UNAVAILABLE
         elif exc.code == core.EXIT_VALIDATION and fields & {"source_file", "duration_seconds"}:
             # The API's message names the current limit; pass it on with the way out.
-            exc.hint = ("If the audio is too long for fast transcription: " + SYNC_FALLBACK +
-                        " Otherwise fix the file as the message says.")
+            exc.hint = SYNC_TOO_LONG
         raise
 
 

@@ -109,7 +109,7 @@ def embed(client, texts, model="Bge_M3_FP16"):
     return [item.embedding for item in result.data]
 
 
-def video(client, prompt, out, model="Ltx2_3_22B_Dist_INT8", seconds="5", size="768x768",
+def video(client, prompt, out, model="Ltx2_5_22B_Dist_INT8", seconds="5", size="768x768",
           poll_seconds=5.0, sleep=time.sleep):
     # The Idempotency-Key makes a retried create return the same job instead of a second one.
     job = client.videos.create(model=model, prompt=prompt, seconds=seconds, size=size,

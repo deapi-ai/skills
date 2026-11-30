@@ -81,7 +81,7 @@ export async function embed(client: OpenAI, texts: string[], model = "Bge_M3_FP1
   return result.data.map((d) => d.embedding);
 }
 
-export async function video(client: OpenAI, prompt: string, out: string, model = "Ltx2_3_22B_Dist_INT8",
+export async function video(client: OpenAI, prompt: string, out: string, model = "Ltx2_5_22B_Dist_INT8",
                             pollMs = 5000): Promise<string> {
   // seconds and size are per-model values outside OpenAI's enums, hence the casts. The
   // Idempotency-Key makes a retried create return the same job instead of a second one.

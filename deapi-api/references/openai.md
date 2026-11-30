@@ -231,7 +231,7 @@ print(t.text)
 import time
 import uuid
 
-job = deapi.videos.create(model="Ltx2_3_22B_Dist_INT8", prompt="a paper boat in the rain",
+job = deapi.videos.create(model="Ltx2_5_22B_Dist_INT8", prompt="a paper boat in the rain",
                           seconds="5", size="768x768",
                           extra_headers={"Idempotency-Key": str(uuid.uuid4())})
 while job.status not in ("completed", "failed"):

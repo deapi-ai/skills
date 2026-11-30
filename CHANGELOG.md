@@ -32,6 +32,8 @@
   `reasoning_effort` `none`/`minimal` (thinking off) and `invalid_value`, `reasoning_details`
   of `seed-2.0-lite`, `seed-2.0-pro` and `seed-2.1-turbo`, the `temperature` range, and finds
   chat models by `pricing`.
+- `deapi-api`: the OpenAI-compatible video examples (`openai_examples.py`, `.ts`, `openai.md`)
+  default to LTX-2.5 (`Ltx2_5_22B_Dist_INT8`); LTX-2.3 stays available.
 
 ## 2.1.0 - 2026-11-23
 

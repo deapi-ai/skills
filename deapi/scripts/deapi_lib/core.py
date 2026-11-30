@@ -123,7 +123,7 @@ TASK_ALIASES = {"stt": "transcribe", "speech": "tts", "embedding": "embed",
 PREFERENCES = {
     "image": [r"klein", r"flux"],
     "edit": [r"klein", r"qwen"],
-    "ocr": [r"nanonets", r"ocr"],
+    "ocr": [r"lighton", r"ocr"],
     "rmbg": [r"ben"],
     "upscale": [r"esrgan"],
     "video": [r"ltx"],
@@ -132,7 +132,7 @@ PREFERENCES = {
     "video-upscale": [r"esrgan"],
     "describe": [r"marlin"],
     "tts": [r"kokoro"],
-    "music": [r"ace"],
+    "music": [r"acestep\w*_xl\w*turbo", r"acestep\w*_xl", r"ace"],
     # Ct2 gives word timestamps, diarization and TikTok, and honours `lang`.
     "transcribe": [r"ct2", r"whisper"],
     "embed": [r"bge"],
@@ -1125,7 +1125,8 @@ def map_http_error(status, payload, headers, method="GET", path=""):
         return DeapiError(text if not items else "%s (%s)" % (text, "; ".join(items)),
                           EXIT_VALIDATION, hint, errors=items or None)
     if status == 404:
-        return DeapiError("Not found: %s." % where, EXIT_ERROR, message or None)
+        return DeapiError("Not found: %s." % where, EXIT_ERROR, message or None,
+                          http_status=404)
     return DeapiError("HTTP %s for %s%s" % (status, where, (": " + message) if message else ""),
                       EXIT_ERROR)
 
@@ -1693,6 +1694,11 @@ class Context(object):
             node = payload.get("data") if isinstance(payload, dict) and \
                 isinstance(payload.get("data"), dict) else payload
             request_id = node.get("request_id") if isinstance(node, dict) else None
+            if job.synchronous:
+                # Synchronous endpoint that still names the request (synchronous
+                # transcription): the reply is the finished job, nothing to poll.
+                done = job.synchronous(node if isinstance(node, dict) else {})
+                break
             if not request_id:
                 # Synchronous endpoint (e.g. the prompt booster): the reply is the result.
                 return {"status": "done", "result": node}
@@ -1722,8 +1728,8 @@ class Context(object):
         if explicit and job.count > 1:
             root, ext = os.path.splitext(explicit)
             explicit = "%s-%d%s" % (root, index + 1, ext)
-        result.update(self.deliver(done, request_id, job.default_ext, job.text_ext,
-                                   explicit, job.alt_format))
+        result.update(self.deliver(done, request_id or job.command, job.default_ext,
+                                   job.text_ext, explicit, job.alt_format))
         if done.get("prompt_boosted"):
             result["prompt_boost"] = done.get("prompt_boost")
         if done.get("metadata"):
@@ -1755,12 +1761,14 @@ class Job(object):
     alt_format  "jpg"/"webp" to download results_alt_formats instead
     output      explicit result file name (--output)
     info        extra keys for the JSON output
+    synchronous callable(reply data) -> finished job (dict with result/price) for
+                endpoints that answer with the result instead of a job to poll
     """
 
     def __init__(self, command, path, model, json=None, fields=None, files=None,
                  quote_json=None, quote_fields=None, quote_files=None, count=1,
                  seed_field="seed", default_ext=None, text_ext="txt", alt_format=None,
-                 output=None, info=None, retry_failed=True):
+                 output=None, info=None, retry_failed=True, synchronous=None):
         if json is None and fields is None:
             fields = {}
         self.command = command
@@ -1780,6 +1788,7 @@ class Job(object):
         self.output = output
         self.info = info
         self.retry_failed = retry_failed
+        self.synchronous = synchronous
 
     def quote_request(self):
         if self.quote_json is not None:

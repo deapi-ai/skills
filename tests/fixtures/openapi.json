@@ -2558,6 +2558,435 @@
                 ]
             }
         },
+        "/api/v2/web/search": {
+            "post": {
+                "tags": [
+                    "Client API v2"
+                ],
+                "summary": "Web search",
+                "description": "Search the web and get the results in the response. Synchronous: no job, no polling. Charged only for a completed call; quote it first with `POST /api/v2/web/search/price`. Available to accounts with web search enabled: for any other account this endpoint answers 404.",
+                "operationId": "webSearch",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/WebSearchRequestBody"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The results.",
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebCallResponse"
+                                },
+                                "examples": {
+                                    "quick": {
+                                        "summary": "Quick search",
+                                        "value": {
+                                            "request_id": "ba1e1b58-a12c-4f83-9ec7-572e301fa1c2",
+                                            "cost": 0.0048,
+                                            "results": [
+                                                {
+                                                    "url": "https://huggingface.co/models?pipeline_tag=text-to-image",
+                                                    "title": "Text-to-Image Models – Hugging Face"
+                                                },
+                                                {
+                                                    "url": "https://fluence.ai/blog/best-open-source-text-to-image-models/",
+                                                    "title": "12 Best Open Source Image Generation Models (in 2026)",
+                                                    "published_at": "2026-10-20T08:48:00+00:00",
+                                                    "author": "Fluence"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "with_content": {
+                                        "summary": "Balanced search with text, excerpts and summary",
+                                        "value": {
+                                            "request_id": "dc260284-883c-44be-b61b-ef82a3486a50",
+                                            "cost": 0.012,
+                                            "results": [
+                                                {
+                                                    "url": "https://bfl.ai/blog/flux-2",
+                                                    "title": "FLUX.2: Frontier Visual Intelligence | Black Forest Labs",
+                                                    "published_at": "2025-11-25T15:11:07+00:00",
+                                                    "image": "https://bfl.ai/api/og/blog/flux-2",
+                                                    "text": "FLUX.2: Frontier Visual Intelligence | Black Forest Labs\n\n# FLUX.2: Frontier Visual Intelligence\n\nNovember 25, 2025 5 min read ...",
+                                                    "excerpts": [
+                                                        "# FLUX.2: Frontier Visual Intelligence\n\nFLUX.2 is designed for real-world creative workflows ..."
+                                                    ],
+                                                    "summary": "FLUX.2 introduces several major enhancements for real-world creative workflows: multi-reference support ..."
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized user."
+                    },
+                    "402": {
+                        "$ref": "#/components/responses/KeyLimitExceeded"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AccountSuspended"
+                    },
+                    "404": {
+                        "description": "Web search is not available for this account."
+                    },
+                    "422": {
+                        "description": "Validation failed — an invalid parameter, `summary`/`freshness_hours` in `quick` mode, insufficient balance (`code`: `insufficient_balance`), or a query rejected by the content policy (`code`: `content_rejected`).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/response_error_default"
+                                },
+                                "examples": {
+                                    "invalid_parameters": {
+                                        "summary": "Invalid parameters",
+                                        "value": {
+                                            "message": "The query field is required. (and 1 more error)",
+                                            "errors": {
+                                                "query": [
+                                                    "The query field is required."
+                                                ],
+                                                "limit": [
+                                                    "The limit field must not be greater than 25."
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "unknown_include_key": {
+                                        "summary": "Unknown key in include",
+                                        "value": {
+                                            "message": "The include field must be an array.",
+                                            "errors": {
+                                                "include": [
+                                                    "The include field must be an array."
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests: the per-tier rate limit, or (`code`: `concurrency_limited`) too many web calls of this account in progress at once — wait for one to finish. Honour `Retry-After`; a refused call is not counted against your limit.",
+                        "headers": {
+                            "Retry-After": {
+                                "$ref": "#/components/headers/Retry-After"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/response_error_default"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The call could not be completed and was not charged. `code` says why; on `capacity`, retry after `Retry-After`.",
+                        "headers": {
+                            "Retry-After": {
+                                "$ref": "#/components/headers/Retry-After"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v2/web/search/price": {
+            "post": {
+                "tags": [
+                    "Client API v2"
+                ],
+                "summary": "Web search price",
+                "description": "What `POST /api/v2/web/search` would cost with this body, without running it. Free.",
+                "operationId": "webSearchPrice",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/WebSearchRequestBody"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The price.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebPriceResponse"
+                                },
+                                "examples": {
+                                    "quick": {
+                                        "summary": "Quick search, up to 10 results",
+                                        "value": {
+                                            "price": 0.0048
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized user."
+                    },
+                    "404": {
+                        "description": "Web search is not available for this account."
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitExceeded"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v2/web/contents": {
+            "post": {
+                "tags": [
+                    "Client API v2"
+                ],
+                "summary": "Web page contents",
+                "description": "Fetch the text, excerpts or summary of known pages, in the response. Synchronous: no job, no polling. Billed per page that could be read (`status: ok`); quote it first with `POST /api/v2/web/contents/price`. Available to accounts with web search enabled: for any other account this endpoint answers 404.",
+                "operationId": "webContents",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/WebContentsRequestBody"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "One result per requested URL, each with its own `status`.",
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebCallResponse"
+                                },
+                                "examples": {
+                                    "mixed": {
+                                        "summary": "One page read, one not found, one unreachable",
+                                        "value": {
+                                            "request_id": "72e1b519-fefb-4fc0-8f43-126d73f776cb",
+                                            "cost": 0.0012,
+                                            "results": [
+                                                {
+                                                    "url": "https://example.com",
+                                                    "status": "ok",
+                                                    "title": "Example Domain",
+                                                    "text": "Example Domain\n\nThis domain is for use in documentation examples ..."
+                                                },
+                                                {
+                                                    "url": "https://deapi.ai/nonexistent-page",
+                                                    "status": "not_found"
+                                                },
+                                                {
+                                                    "url": "https://unreachable.example/page",
+                                                    "status": "unknown",
+                                                    "reason": "fetch_failed"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized user."
+                    },
+                    "402": {
+                        "$ref": "#/components/responses/KeyLimitExceeded"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AccountSuspended"
+                    },
+                    "404": {
+                        "description": "Web search is not available for this account."
+                    },
+                    "422": {
+                        "description": "Validation failed — an invalid or duplicate URL, no content type requested, insufficient balance (`code`: `insufficient_balance`), or a request rejected by the content policy (`code`: `content_rejected`).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/response_error_default"
+                                },
+                                "examples": {
+                                    "no_content_type": {
+                                        "summary": "No content type requested",
+                                        "value": {
+                                            "message": "Request at least one of text, excerpts or summary.",
+                                            "errors": {
+                                                "text": [
+                                                    "Request at least one of text, excerpts or summary."
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "duplicate_url": {
+                                        "summary": "Duplicate URL",
+                                        "value": {
+                                            "message": "The urls.0 field has a duplicate value. (and 1 more error)",
+                                            "errors": {
+                                                "urls.0": [
+                                                    "The urls.0 field has a duplicate value."
+                                                ],
+                                                "urls.1": [
+                                                    "The urls.1 field has a duplicate value."
+                                                ]
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests: the per-tier rate limit, or (`code`: `concurrency_limited`) too many web calls of this account in progress at once — wait for one to finish. Honour `Retry-After`; a refused call is not counted against your limit.",
+                        "headers": {
+                            "Retry-After": {
+                                "$ref": "#/components/headers/Retry-After"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/response_error_default"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The call could not be completed and was not charged. `code` says why; on `capacity`, retry after `Retry-After`.",
+                        "headers": {
+                            "Retry-After": {
+                                "$ref": "#/components/headers/Retry-After"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v2/web/contents/price": {
+            "post": {
+                "tags": [
+                    "Client API v2"
+                ],
+                "summary": "Web page contents price",
+                "description": "What `POST /api/v2/web/contents` would cost with this body if every page can be read, without running it. Free.",
+                "operationId": "webContentsPrice",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/WebContentsRequestBody"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The price.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WebPriceResponse"
+                                },
+                                "examples": {
+                                    "text": {
+                                        "summary": "One URL, text only",
+                                        "value": {
+                                            "price": 0.0012
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized user."
+                    },
+                    "404": {
+                        "description": "Web search is not available for this account."
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimitExceeded"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/v2/videos/generations/price": {
             "post": {
                 "tags": [
@@ -2899,7 +3328,7 @@
                     "Client API v2"
                 ],
                 "summary": "Estimate the price of a video description",
-                "description": "Quote a video description before submitting it. Priced on the machine time the description takes — which grows with the length of the video and with the `preset` — at the model's hourly rate, except on TikTok, where the price is a fixed card by length (up to 1, 2, 3, 5 or 10 minutes; 10 minutes is the maximum) scaled ×0.75 / ×1 / ×1.5 by the `preset`. `include_metadata` adds the same flat surcharge as on transcription, on URL sources only. Provide the source as a URL, an upload, or a known `duration_seconds`.",
+                "description": "Quote a video description before submitting it. Priced on the machine time the description takes — which grows with the length of the video and with the `preset` — at the model's hourly rate, except on TikTok and Instagram, where the price is a fixed card by length (up to 1, 2, 3, 5 or 10 minutes; 10 minutes is the maximum) scaled ×0.75 / ×1 / ×1.5 by the `preset`. `include_metadata` adds the same flat surcharge as on transcription, on URL sources only. Provide the source as a URL, an upload, or a known `duration_seconds`.",
                 "operationId": "estimateVideoDescriptionPrice",
                 "parameters": [
                     {
@@ -4229,7 +4658,7 @@
                     "Client API v2"
                 ],
                 "summary": "Transcribe audio or video to text",
-                "description": "Transcribe audio or video to text. Accepts either a source URL (YouTube, Twitter, Twitch, Kick, TikTok, Twitter Spaces) or a file upload (audio/video). The job type is auto-detected from the input.",
+                "description": "Transcribe audio or video to text. Accepts either a source URL (YouTube, Twitter, Twitch, Kick, TikTok, Instagram, Twitter Spaces) or a file upload (audio/video). The job type is auto-detected from the input.",
                 "operationId": "createTranscription",
                 "parameters": [
                     {
@@ -4320,7 +4749,7 @@
                     "Client API v2"
                 ],
                 "summary": "Describe what happens in a video",
-                "description": "Produce a timestamped index of what happens on screen — a list of events, each with `start`, `end` (seconds) and a `description` — plus scene boundaries and source metadata. Reads the picture, not the audio track; for speech use POST /api/v2/audio/transcriptions. Accepts either a video URL (YouTube, Twitter/X, Twitch, Kick, TikTok) or a file upload. The result is a JSON document: `{\"events\": [{\"start\", \"end\", \"description\", \"merged?\", \"edge_distance\"}], \"scenes\": [...], \"meta\": {\"duration\", \"preset\", ...}}`, delivered as `result_url` on the job (and as a serialized JSON string in `result` when `return_result_in_response` is set). Priced on machine time at the model's hourly rate — longer videos and higher presets cost more — or, for TikTok, on a fixed card by length capped at 10 minutes; see POST /api/v2/videos/descriptions/price.",
+                "description": "Produce a timestamped index of what happens on screen — a list of events, each with `start`, `end` (seconds) and a `description` — plus scene boundaries and source metadata. Reads the picture, not the audio track; for speech use POST /api/v2/audio/transcriptions. Accepts either a video URL (YouTube, Twitter/X, Twitch, Kick, TikTok, Instagram) or a file upload. The result is a JSON document: `{\"events\": [{\"start\", \"end\", \"description\", \"merged?\", \"edge_distance\"}], \"scenes\": [...], \"meta\": {\"duration\", \"preset\", ...}}`, delivered as `result_url` on the job (and as a serialized JSON string in `result` when `return_result_in_response` is set). Priced on machine time at the model's hourly rate — longer videos and higher presets cost more — or, for TikTok and Instagram, on a fixed card by length capped at 10 minutes; see POST /api/v2/videos/descriptions/price.",
                 "operationId": "createVideoDescription",
                 "parameters": [
                     {
@@ -4717,26 +5146,24 @@
                 "type": "object"
             },
             "response_error_default": {
+                "description": "An error response. `message` is always present; `errors` only on a validation error (422); `code` only where a response publishes one. There is no status code in the body — read it from the HTTP response.",
                 "properties": {
-                    "data": {
-                        "description": "Information from success endpoint",
-                        "type": "object"
-                    },
                     "message": {
-                        "description": "Error general message",
+                        "description": "Error general message. On a validation error it is the first message, followed by `(and N more errors)` when there are more.",
                         "type": "string"
                     },
                     "errors": {
-                        "description": "Information about errors",
-                        "type": "array",
-                        "items": {}
-                    },
-                    "statusCode": {
-                        "description": "Status code",
-                        "type": "integer"
+                        "description": "Validation errors (422 only): a map of field name → list of messages. An object, not an array. Nested fields use dot notation (`urls.0`).",
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
                     },
                     "code": {
-                        "description": "A stable, machine-readable reason, on the responses that publish one. Refused credentials (401): `missing_key` — no Bearer credentials arrived at all; `invalid_key` — a key was presented but is unknown, carries the wrong secret, or is malformed; `key_expired` — past its expiry date; `key_revoked` — deactivated. Refused requests: `insufficient_permissions` (403), `ip_not_allowed` (403), `active_key_limit_reached` (422), `insufficient_balance` (422), `key_limit_exceeded` (402), `rate_limited` (429). Absent wherever a response publishes no code, so treat an unknown value as the status code alone — the list grows.",
+                        "description": "A stable, machine-readable reason, on the responses that publish one. Refused credentials (401): `missing_key` — no Bearer credentials arrived at all; `invalid_key` — a key was presented but is unknown, carries the wrong secret, or is malformed; `key_expired` — past its expiry date; `key_revoked` — deactivated. Refused requests: `insufficient_permissions` (403), `ip_not_allowed` (403), `active_key_limit_reached` (422), `insufficient_balance` (422), `key_limit_exceeded` (402), `rate_limited` (429). Web endpoints: `content_rejected` (422), `concurrency_limited` (429). Absent wherever a response publishes no code, so treat an unknown value as the status code alone — the list grows.",
                         "type": "string",
                         "enum": [
                             "missing_key",
@@ -4748,7 +5175,9 @@
                             "active_key_limit_reached",
                             "insufficient_balance",
                             "key_limit_exceeded",
-                            "rate_limited"
+                            "rate_limited",
+                            "content_rejected",
+                            "concurrency_limited"
                         ]
                     }
                 },
@@ -5380,7 +5809,7 @@
                             "model": {
                                 "description": "The OCR model to use for text extraction. Available models can be retrieved via the GET /api/v2/models endpoint.",
                                 "type": "string",
-                                "example": "Nanonets_Ocr_S_F16"
+                                "example": "LightOnOcr_3_4B_Q8"
                             },
                             "language": {
                                 "description": "Language code for OCR processing (optional)",
@@ -5426,7 +5855,7 @@
                             "model": {
                                 "description": "The OCR model to use for text extraction. Available models can be retrieved via the GET /api/v2/models endpoint.",
                                 "type": "string",
-                                "example": "Nanonets_Ocr_S_F16"
+                                "example": "LightOnOcr_3_4B_Q8"
                             },
                             "language": {
                                 "description": "Language code for OCR processing (optional)",
@@ -5945,7 +6374,7 @@
                             "model": {
                                 "description": "The model to use for transcription.",
                                 "type": "string",
-                                "example": "WhisperLargeV3"
+                                "example": "WhisperLargeV3Ct2"
                             }
                         },
                         "type": "object"
@@ -6016,7 +6445,7 @@
                             "model": {
                                 "description": "The model to use for transcription.",
                                 "type": "string",
-                                "example": "WhisperLargeV3"
+                                "example": "WhisperLargeV3Ct2"
                             }
                         },
                         "type": "object"
@@ -6035,7 +6464,7 @@
                                 "minimum": 0.1
                             },
                             "platform": {
-                                "description": "The platform the source comes from. Valid ONLY on this variant, where there is no URL to derive it from — with `source_url` or `source_file` it is rejected, because the platform is taken from the source itself. Some models price per platform, and TikTok is priced from a length-band card, so a duration-only quote that omits this is priced at the model base rate and can come in under the amount charged. Pass the platform you will actually submit.",
+                                "description": "The platform the source comes from. Valid ONLY on this variant, where there is no URL to derive it from — with `source_url` or `source_file` it is rejected, because the platform is taken from the source itself. Some models price per platform, and TikTok and Instagram are priced from a length-band card, so a duration-only quote that omits this is priced at the model base rate and can come in under the amount charged. Pass the platform you will actually submit.",
                                 "type": [
                                     "string",
                                     "null"
@@ -6047,6 +6476,7 @@
                                     "twitch",
                                     "kick",
                                     "tiktok",
+                                    "instagram",
                                     null
                                 ]
                             },
@@ -6104,7 +6534,7 @@
                             "model": {
                                 "description": "The model to use for transcription.",
                                 "type": "string",
-                                "example": "WhisperLargeV3"
+                                "example": "WhisperLargeV3Ct2"
                             }
                         },
                         "type": "object"
@@ -6122,7 +6552,7 @@
                     "model": {
                         "description": "The model to use for music generation. Available models can be retrieved via the GET /api/v2/models endpoint.",
                         "type": "string",
-                        "example": "AceStep_1_5_Turbo"
+                        "example": "AceStep_1_5_XL_Turbo_INT8"
                     },
                     "duration": {
                         "description": "Duration in seconds (10-600). The accepted range is model-specific — read `info.limits.min_duration`/`max_duration` for your `model` from `GET /api/v2/models`. Some models additionally cap duration per output format via `info.limits.max_duration_by_format`.",
@@ -6200,12 +6630,12 @@
                         ],
                         "properties": {
                             "video_url": {
-                                "description": "URL of the video to quote. Mutually exclusive with `video_file` and `duration_seconds`; `platform` must NOT be sent with it, as it is derived from the URL. Quotes from a TikTok URL are refused (the lookup itself costs money) — quote TikTok by `duration_seconds` + `platform: tiktok` instead.",
+                                "description": "URL of the video to quote. Mutually exclusive with `video_file` and `duration_seconds`; `platform` must NOT be sent with it, as it is derived from the URL. Quotes from a TikTok or Instagram URL are refused (the lookup itself costs money) — quote them by `duration_seconds` + `platform: tiktok` or `platform: instagram` instead.",
                                 "type": "string",
                                 "example": "https://www.youtube.com/watch?v=jNQXAC9IVRw"
                             },
                             "preset": {
-                                "description": "The preset you will submit. It sets how much machine time the description takes (`detail` is roughly 3.75× `fast` per hour of material), which is what the price follows; on a TikTok, where the price is a fixed card, it multiplies the card ×0.75 / ×1 / ×1.5 for `fast` / `balanced` / `detail`. Omitted quotes at the model default (`balanced`). Ignored on a model without `info.features.supports_presets`.",
+                                "description": "The preset you will submit. It sets how much machine time the description takes (`detail` is roughly 3.75× `fast` per hour of material), which is what the price follows; on a TikTok or Instagram video, where the price is a fixed card, it multiplies the card ×0.75 / ×1 / ×1.5 for `fast` / `balanced` / `detail`. Omitted quotes at the model default (`balanced`). Ignored on a model without `info.features.supports_presets`.",
                                 "type": [
                                     "string",
                                     "null"
@@ -6248,7 +6678,7 @@
                                 "format": "binary"
                             },
                             "preset": {
-                                "description": "The preset you will submit. It sets how much machine time the description takes (`detail` is roughly 3.75× `fast` per hour of material), which is what the price follows; on a TikTok, where the price is a fixed card, it multiplies the card ×0.75 / ×1 / ×1.5 for `fast` / `balanced` / `detail`. Omitted quotes at the model default (`balanced`). Ignored on a model without `info.features.supports_presets`.",
+                                "description": "The preset you will submit. It sets how much machine time the description takes (`detail` is roughly 3.75× `fast` per hour of material), which is what the price follows; on a TikTok or Instagram video, where the price is a fixed card, it multiplies the card ×0.75 / ×1 / ×1.5 for `fast` / `balanced` / `detail`. Omitted quotes at the model default (`balanced`). Ignored on a model without `info.features.supports_presets`.",
                                 "type": [
                                     "string",
                                     "null"
@@ -6292,7 +6722,7 @@
                                 "minimum": 0.1
                             },
                             "platform": {
-                                "description": "The platform the source comes from. Valid ONLY on this variant, where there is no URL to derive it from — with `video_url` or `video_file` it is rejected. It changes the price: `tiktok` is quoted on the fixed length card (and capped at 10 minutes), every other value on machine time, and `platform` also decides whether `include_metadata` carries its surcharge — only platform sources can return metadata. A duration-only quote that omits it is priced as an upload, so for a URL job it can come in under the amount actually charged.",
+                                "description": "The platform the source comes from. Valid ONLY on this variant, where there is no URL to derive it from — with `video_url` or `video_file` it is rejected. It changes the price: `tiktok` and `instagram` are quoted on the fixed length card (and capped at 10 minutes), every other value on machine time, and `platform` also decides whether `include_metadata` carries its surcharge — only platform sources can return metadata. A duration-only quote that omits it is priced as an upload, so for a URL job it can come in under the amount actually charged.",
                                 "type": [
                                     "string",
                                     "null"
@@ -6304,11 +6734,12 @@
                                     "twitch",
                                     "kick",
                                     "tiktok",
+                                    "instagram",
                                     null
                                 ]
                             },
                             "preset": {
-                                "description": "The preset you will submit. It sets how much machine time the description takes (`detail` is roughly 3.75× `fast` per hour of material), which is what the price follows; on a TikTok, where the price is a fixed card, it multiplies the card ×0.75 / ×1 / ×1.5 for `fast` / `balanced` / `detail`. Omitted quotes at the model default (`balanced`). Ignored on a model without `info.features.supports_presets`.",
+                                "description": "The preset you will submit. It sets how much machine time the description takes (`detail` is roughly 3.75× `fast` per hour of material), which is what the price follows; on a TikTok or Instagram video, where the price is a fixed card, it multiplies the card ×0.75 / ×1 / ×1.5 for `fast` / `balanced` / `detail`. Omitted quotes at the model default (`balanced`). Ignored on a model without `info.features.supports_presets`.",
                                 "type": [
                                     "string",
                                     "null"
@@ -6571,6 +7002,12 @@
                         "example": false,
                         "default": false
                     },
+                    "alt_formats": {
+                        "description": "When true, the result is also stored as JPG and WebP, returned in `results_alt_formats`. Off by default: the copies add about 3 s to every image. When false or omitted, only the original is stored and `results_alt_formats` is null.",
+                        "type": "boolean",
+                        "example": false,
+                        "default": false
+                    },
                     "webhook_url": {
                         "description": "Optional HTTPS URL to receive webhook notifications for job status changes (processing, completed, failed). Must be HTTPS. Max 2048 characters. A per-request URL is self-contained: it is delivered even when the account has no webhook configuration, or the account webhook is disabled. See the `webhooks` block at the top level of this document for the event payloads and the headers each delivery carries.",
                         "type": [
@@ -6624,7 +7061,7 @@
                     "model": {
                         "description": "The OCR model to use for text extraction",
                         "type": "string",
-                        "example": "Nanonets_Ocr_S_F16"
+                        "example": "LightOnOcr_3_4B_Q8"
                     },
                     "language": {
                         "description": "Language code for OCR processing (optional)",
@@ -6926,6 +7363,12 @@
                         "type": "string",
                         "example": "Ben2"
                     },
+                    "alt_formats": {
+                        "description": "When true, the result is also stored as JPG and WebP, returned in `results_alt_formats`. Off by default: the copies add about 3 s to every image. When false or omitted, only the original is stored and `results_alt_formats` is null.",
+                        "type": "boolean",
+                        "example": false,
+                        "default": false
+                    },
                     "webhook_url": {
                         "description": "Optional HTTPS URL to receive webhook notifications for job status changes (processing, completed, failed). Must be HTTPS. Max 2048 characters. A per-request URL is self-contained: it is delivered even when the account has no webhook configuration, or the account webhook is disabled. See the `webhooks` block at the top level of this document for the event payloads and the headers each delivery carries.",
                         "type": [
@@ -6964,6 +7407,12 @@
                         "description": "The upscaling model to use",
                         "type": "string",
                         "example": "RealESRGAN_x4"
+                    },
+                    "alt_formats": {
+                        "description": "When true, the result is also stored as JPG and WebP, returned in `results_alt_formats`. Off by default: the copies add about 3 s to every image. When false or omitted, only the original is stored and `results_alt_formats` is null.",
+                        "type": "boolean",
+                        "example": false,
+                        "default": false
                     },
                     "webhook_url": {
                         "description": "Optional HTTPS URL to receive webhook notifications for job status changes (processing, completed, failed). Must be HTTPS. Max 2048 characters. A per-request URL is self-contained: it is delivered even when the account has no webhook configuration, or the account webhook is disabled. See the `webhooks` block at the top level of this document for the event payloads and the headers each delivery carries.",
@@ -7251,6 +7700,12 @@
                         "example": false,
                         "default": false
                     },
+                    "alt_formats": {
+                        "description": "When true, the result is also stored as JPG and WebP, returned in `results_alt_formats`. Off by default: the copies add about 3 s to every image. When false or omitted, only the original is stored and `results_alt_formats` is null.",
+                        "type": "boolean",
+                        "example": false,
+                        "default": false
+                    },
                     "webhook_url": {
                         "description": "Optional HTTPS URL to receive webhook notifications for job status changes (processing, completed, failed). Must be HTTPS. Max 2048 characters. A per-request URL is self-contained: it is delivered even when the account has no webhook configuration, or the account webhook is disabled. See the `webhooks` block at the top level of this document for the event payloads and the headers each delivery carries.",
                         "type": [
@@ -7295,7 +7750,7 @@
                     "model": {
                         "description": "The model to use for music generation. Available models can be retrieved via the GET /api/v2/models endpoint.",
                         "type": "string",
-                        "example": "AceStep_1_5_Turbo"
+                        "example": "AceStep_1_5_XL_Turbo_INT8"
                     },
                     "lyrics": {
                         "description": "Lyrics for the music. Use \"[Instrumental]\" for instrumental tracks without vocals.",
@@ -7345,7 +7800,7 @@
                         "example": 8
                     },
                     "guidance_scale": {
-                        "description": "Classifier-free guidance scale. The accepted range is model-specific — read `info.limits.min_guidance` / `max_guidance` for your `model` from `GET /api/v2/models`. Several models pin it to a single value (AceStep_1_5_Turbo accepts only 1), so a value outside that range is rejected with 422.",
+                        "description": "Classifier-free guidance scale. The accepted range is model-specific — read `info.limits.min_guidance` / `max_guidance` for your `model` from `GET /api/v2/models`. Several models pin it to a single value (AceStep_1_5_XL_Turbo_INT8 accepts only 1), so a value outside that range is rejected with 422.",
                         "type": "number",
                         "example": 1
                     },
@@ -7491,7 +7946,7 @@
                 ],
                 "properties": {
                     "source_url": {
-                        "description": "URL of video/audio to transcribe (YouTube, Twitter/X, Twitch, Kick, TikTok, Twitter Spaces). Mutually exclusive with source_file.",
+                        "description": "URL of video/audio to transcribe (YouTube, Twitter/X, Twitch, Kick, TikTok, Instagram, Twitter Spaces). Mutually exclusive with source_file.",
                         "type": "string",
                         "example": "https://www.youtube.com/watch?v=jNQXAC9IVRw"
                     },
@@ -7545,7 +8000,7 @@
                     "model": {
                         "description": "The model to use for transcription. Available models can be retrieved via the GET /api/v2/models endpoint.",
                         "type": "string",
-                        "example": "WhisperLargeV3"
+                        "example": "WhisperLargeV3Ct2"
                     },
                     "include_metadata": {
                         "description": "If true, the job-status response carries a `metadata` object describing the source — title, channel, uploader, upload date and engagement counts such as views, likes and comments. Only URL sources have any; an uploaded file returns null. YouTube resolves through the official Data API and returns a smaller block — id, title, channel, description, duration_seconds, extractor, view_count, like_count — because that API has no equivalent for the rest; the field names match the other platforms. Fields absent on a platform are null rather than omitted. On models that price metadata this carries a flat surcharge, charged only on sources that can return it — an upload, which has no source to describe, is never charged for the flag.",
@@ -7611,7 +8066,7 @@
                 ],
                 "properties": {
                     "video_url": {
-                        "description": "URL of the video to describe (YouTube, Twitter/X, Twitch, Kick, TikTok — the same platforms as transcription). Audio-only sources such as Twitter Spaces are rejected. Live streams are rejected. Mutually exclusive with video_file.",
+                        "description": "URL of the video to describe (YouTube, Twitter/X, Twitch, Kick, TikTok, Instagram — the same platforms as transcription). Audio-only sources such as Twitter Spaces are rejected. Live streams are rejected. Mutually exclusive with video_file.",
                         "type": "string",
                         "example": "https://www.youtube.com/watch?v=jNQXAC9IVRw"
                     },
@@ -7626,7 +8081,7 @@
                         "example": "Marlin_2B"
                     },
                     "preset": {
-                        "description": "Detail level. A preset is the per-frame pixel budget the model reads the video at: `fast` reads a small frame over long windows, `detail` a large frame over short windows, so higher presets read more of what is on screen (small text, brand names) and cost more — roughly ×1 / ×1.7 / ×3.75 machine time for `fast` / `balanced` / `detail` (×0.75 / ×1 / ×1.5 on the TikTok card). Omit for the default (`balanced`, or the cheapest preset the model offers if it does not offer `balanced`). Only honoured on a model whose `info.features.supports_presets` is true; such a model publishes the presets it offers as `info.limits.available_presets` and rejects any other. On a model without the flag the field is ignored.",
+                        "description": "Detail level. A preset is the per-frame pixel budget the model reads the video at: `fast` reads a small frame over long windows, `detail` a large frame over short windows, so higher presets read more of what is on screen (small text, brand names) and cost more — roughly ×1 / ×1.7 / ×3.75 machine time for `fast` / `balanced` / `detail` (×0.75 / ×1 / ×1.5 on the TikTok and Instagram card). Omit for the default (`balanced`, or the cheapest preset the model offers if it does not offer `balanced`). Only honoured on a model whose `info.features.supports_presets` is true; such a model publishes the presets it offers as `info.limits.available_presets` and rejects any other. On a model without the flag the field is ignored.",
                         "type": [
                             "string",
                             "null"
@@ -8814,7 +9269,7 @@
                                 "example": "https://example.com/results/image.jpg"
                             },
                             "results_alt_formats": {
-                                "description": "Alternative format URLs for the result (jpg, webp). Only available for image-producing job types when status is done",
+                                "description": "JPG and WebP copies of the result. Only for image-producing job types, when status is done and the request was sent with `alt_formats: true`; null otherwise.",
                                 "properties": {
                                     "jpg": {
                                         "type": [
@@ -9527,6 +9982,319 @@
                             }
                         },
                         "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "WebTextOption": {
+                "description": "Full page text. `true` returns up to **20 000 characters** per page; pass `{\"max_length\": N}` (1–100 000) for more or less. Longer pages are cut at the limit.",
+                "oneOf": [
+                    {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    {
+                        "properties": {
+                            "max_length": {
+                                "description": "Maximum number of characters of text returned per page. Longer pages are cut at the limit.",
+                                "type": "integer",
+                                "example": 60000,
+                                "default": 20000,
+                                "maximum": 100000,
+                                "minimum": 1
+                            }
+                        },
+                        "type": "object",
+                        "additionalProperties": false
+                    }
+                ]
+            },
+            "WebQueryOption": {
+                "description": "`true`, or `{\"query\": \"…\"}` to steer it towards what you are looking for (up to 2000 characters).",
+                "oneOf": [
+                    {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    {
+                        "properties": {
+                            "query": {
+                                "type": "string",
+                                "example": "key findings",
+                                "maxLength": 2000,
+                                "minLength": 1
+                            }
+                        },
+                        "type": "object",
+                        "additionalProperties": false
+                    }
+                ]
+            },
+            "WebContentOptions": {
+                "description": "Page content to return with each search result. `text` and `excerpts` are included in the search price; `summary` is billed per result. An object with only the keys below: any other key is refused with 422, and the message then reads `The include field must be an array.`",
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                    "text": {
+                        "$ref": "#/components/schemas/WebTextOption"
+                    },
+                    "excerpts": {
+                        "$ref": "#/components/schemas/WebQueryOption",
+                        "description": "The most relevant passages of each page."
+                    },
+                    "summary": {
+                        "$ref": "#/components/schemas/WebQueryOption",
+                        "description": "A short summary of each page. Not available in `quick` mode."
+                    },
+                    "freshness_hours": {
+                        "description": "Re-fetch a page whose stored copy is older than this many hours; `0` always fetches it live. Not available in `quick` mode.",
+                        "type": "integer",
+                        "maximum": 720,
+                        "minimum": 0
+                    }
+                }
+            },
+            "WebPage": {
+                "description": "One result page. Fields the page does not have are left out, not `null`.",
+                "required": [
+                    "url"
+                ],
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "status": {
+                        "description": "Whether the page could be read. `ok` = content returned. `not_found` = the page does not exist. `target_error` = the site answered with an error. `timeout` = the site did not answer in time. `blocked` = the site cannot be fetched. `unsupported_url` = not a fetchable page. `unknown` = no content was returned and the cause fits none of the above; `reason` may say more. On `/web/contents` a page that is not `ok` is not billed.",
+                        "type": "string",
+                        "enum": [
+                            "ok",
+                            "not_found",
+                            "target_error",
+                            "timeout",
+                            "blocked",
+                            "unsupported_url",
+                            "unknown"
+                        ]
+                    },
+                    "reason": {
+                        "description": "A short machine-readable hint about why the page was not read, sent with some `unknown` results — for example `fetch_failed` (the page could not be fetched: the host does not resolve, the connection failed or the site returned an error). Optional and informational: branch on `status`, and treat a value you do not know as plain `unknown`.",
+                        "type": "string",
+                        "example": "fetch_failed"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "published_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "author": {
+                        "type": "string"
+                    },
+                    "image": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "favicon": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "text": {
+                        "description": "Present when `text` was requested.",
+                        "type": "string"
+                    },
+                    "excerpts": {
+                        "description": "Present when `excerpts` was requested.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "summary": {
+                        "description": "Present when `summary` was requested.",
+                        "type": "string"
+                    }
+                }
+            },
+            "WebCallResponse": {
+                "description": "The result, in the response itself: no job to poll and no webhook. Returned bare, without a `data` wrapper.",
+                "required": [
+                    "request_id",
+                    "cost",
+                    "results"
+                ],
+                "type": "object",
+                "properties": {
+                    "request_id": {
+                        "description": "Identifies this call in your usage report.",
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "cost": {
+                        "description": "What this call was charged, in USD. `0` when it was not charged.",
+                        "type": "number",
+                        "format": "float",
+                        "example": 0.0048
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WebPage"
+                        }
+                    }
+                }
+            },
+            "WebPriceResponse": {
+                "description": "What the call would cost, in USD, before you make it. Returned bare, without a `data` wrapper.",
+                "required": [
+                    "price"
+                ],
+                "type": "object",
+                "properties": {
+                    "price": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 0.0048
+                    }
+                }
+            },
+            "WebError": {
+                "description": "A web call that could not be completed. You were not charged.",
+                "required": [
+                    "message",
+                    "code"
+                ],
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "The service is at capacity. Please retry shortly."
+                    },
+                    "code": {
+                        "description": "`capacity` = at capacity, retry after `Retry-After`. `timeout` = the call took too long. `unavailable` = temporarily unavailable. `upstream_error` = the call could not be completed.",
+                        "type": "string",
+                        "enum": [
+                            "capacity",
+                            "timeout",
+                            "unavailable",
+                            "upstream_error"
+                        ]
+                    }
+                }
+            },
+            "WebContentsRequestBody": {
+                "description": "Fetch the content of known pages. `urls` is required, and at least one of `text`, `excerpts` or `summary` must be requested — each is billed separately, so asking for none would be a paid call for nothing (422). A top-level field the API does not know is ignored without an error, so check the spelling of optional fields. The same body is accepted by `POST /api/v2/web/contents/price`.",
+                "required": [
+                    "urls"
+                ],
+                "properties": {
+                    "urls": {
+                        "description": "Pages to fetch: http(s) URLs, no duplicates, each at most 2048 characters.",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uri",
+                            "example": "https://arxiv.org/abs/2401.00001"
+                        },
+                        "maxItems": 20,
+                        "minItems": 1
+                    },
+                    "text": {
+                        "$ref": "#/components/schemas/WebTextOption"
+                    },
+                    "excerpts": {
+                        "$ref": "#/components/schemas/WebQueryOption"
+                    },
+                    "summary": {
+                        "$ref": "#/components/schemas/WebQueryOption"
+                    },
+                    "freshness_hours": {
+                        "description": "Re-fetch a page whose stored copy is older than this many hours; `0` always fetches it live. Omit to accept the stored copy.",
+                        "type": "integer",
+                        "example": 24,
+                        "maximum": 720,
+                        "minimum": 0
+                    }
+                },
+                "type": "object"
+            },
+            "WebSearchRequestBody": {
+                "description": "A web search. Only `query` is required. A top-level field the API does not know is ignored without an error — a misspelt filter such as `only_domain` is accepted and the search runs unfiltered — so check the spelling of optional fields. The same body is accepted by `POST /api/v2/web/search/price`, which quotes it without running it.",
+                "required": [
+                    "query"
+                ],
+                "properties": {
+                    "query": {
+                        "description": "What to search for, in natural language.",
+                        "type": "string",
+                        "example": "latest research on solid-state batteries",
+                        "maxLength": 2000,
+                        "minLength": 1
+                    },
+                    "goal": {
+                        "description": "Optional: what the results are for, in your own words. Helps rank them; it is not searched for itself.",
+                        "type": "string",
+                        "example": "I need peer-reviewed sources from the last year",
+                        "maxLength": 4096,
+                        "minLength": 1
+                    },
+                    "mode": {
+                        "description": "Search depth. **Default `balanced`** when omitted. `quick` is faster and cheaper; it does not support `include.summary` or `include.freshness_hours` (422). Prices differ per mode: quote with `/price`.",
+                        "type": "string",
+                        "example": "quick",
+                        "default": "balanced",
+                        "enum": [
+                            "quick",
+                            "balanced"
+                        ]
+                    },
+                    "limit": {
+                        "description": "Maximum number of results. Default 10.",
+                        "type": "integer",
+                        "example": 5,
+                        "default": 10,
+                        "maximum": 25,
+                        "minimum": 1
+                    },
+                    "only_domains": {
+                        "description": "Return results from these hostnames only (lower-cased, no scheme or path).",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "arxiv.org"
+                        },
+                        "maxItems": 50
+                    },
+                    "skip_domains": {
+                        "description": "Never return results from these hostnames.",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "example.com"
+                        },
+                        "maxItems": 50
+                    },
+                    "published_after": {
+                        "description": "Only pages published on or after this date (ISO 8601).",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-01-01T00:00:00Z"
+                    },
+                    "published_before": {
+                        "description": "Only pages published on or before this date (ISO 8601). Must not be before `published_after`.",
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "country": {
+                        "description": "ISO 3166-1 alpha-2 country code of the user, any case. A **preference, not a filter**: it nudges ranking towards the region; the language of `query` weighs far more. To restrict results to a country, use `only_domains` or write the query in its language.",
+                        "type": "string",
+                        "example": "PL"
+                    },
+                    "include": {
+                        "$ref": "#/components/schemas/WebContentOptions",
+                        "description": "Page content to return with each result. Omit it for links, titles and metadata only."
                     }
                 },
                 "type": "object"

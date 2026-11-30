@@ -1,6 +1,57 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 - 2026-11-30
+
+### Added
+- `transcribe --sync`: fast transcription of short audio clips (voice notes, spoken
+  commands). One request returns the text, with no job to wait for; the language is
+  detected. Longer audio stays with the regular transcription (without `--sync`). Free quote
+  first, as for every paid command; the API's limits are passed on, not checked by the
+  script. Synchronous transcription is in limited availability; accounts without access get
+  a 404 or a 422 on `model`, which the script reports as exit 7 with a hint to run without
+  `--sync`. The default is unchanged.
+- `deapi-api`: `POST /api/v2/audio/transcriptions/sync` in `references/native-api.md`
+  (fields, curl recipe, free price, response, errors and the fallback).
+- `references/mcp.md`: the `audio_transcription_sync` and `audio_transcription_sync_price`
+  tools.
+- `tests/fixtures/openapi_limited.json`: endpoints in limited availability that the public
+  spec does not list yet; the spec checks add them to the snapshot.
+- `deapi.py web search` and `web contents`: search the web, or read the text, excerpts or a
+  summary of known pages. Free quote first with the same body, cost limit as for every paid
+  command; the reply is saved as JSON and summarised per page (`status`, `reason`, preview).
+  Web search is in limited availability; accounts without access get a 404 (exit 7 with a
+  hint). The API's validation is passed on; nothing is checked locally.
+- `deapi-api`: `POST /api/v2/web/search` and `/web/contents` in `references/native-api.md`
+  (bodies, top-level price quotes, per-page status and `reason`, errors).
+- `references/mcp.md`: `web_search`, `web_contents` and their price tools.
+- `tests/fixtures/openapi.json` refreshed from the public spec (web endpoints, `alt_formats`).
+- Chat completions with deAPI's LLMs, served to every account since 20 November 2026 on the
+  OpenAI-compatible API only: `deapi-api` covers models and prices from `GET /v1/models`, cost
+  per call (`usage.cost`, `X-DeAPI-Cost`), streaming, reasoning, tools, structured outputs,
+  image input, per-model limits, errors and framework settings (LangChain, LlamaIndex, LiteLLM,
+  `@deapi/ai-sdk-provider`). `openai_examples.py` and `.ts` gain `chat` (and Python
+  `chat-models`), tested against the local fake.
+- `deapi` points chat requests to the OpenAI-compatible API; the script and the MCP tools still
+  do media only.
+- README: the Hermes `deapi-provider` plugin for deAPI chat models, the Vercel AI SDK provider.
+
+### Changed
+- Chat is never retried automatically: the examples turn the OpenAI SDKs' retries off for chat
+  (`max_retries=0`, `maxRetries: 0`), since every repeat is billed. `openai.md` also covers
+  `reasoning_effort` `none`/`minimal` (thinking off) and `invalid_value`, `reasoning_details`
+  of `seed-2.0-lite`, `seed-2.0-pro` and `seed-2.1-turbo`, the `temperature` range, and finds
+  chat models by `pricing`.
+- `deapi-api`: the OpenAI-compatible video examples (`openai_examples.py`, `.ts`, `openai.md`)
+  default to LTX-2.5 (`Ltx2_5_22B_Dist_INT8`); LTX-2.3 stays available.
+- `references/mcp.md`: the server has 54 tools; the account and API key tools are listed, outside
+  the recommended set. `tests/fixtures/mcp_tools.json` is refreshed from the server's tool list.
+- `openai.md` no longer says `/v1/chat/completions` is not served; only `/v1/responses` is
+  missing. Chat completions are the one endpoint that streams.
+- `tools/scan_leaks.py` no longer warns about chat wording in skill content.
+- Without `--model`, `ocr` picks `LightOnOcr_3_4B_Q8` (LightOnOCR 3), which replaces the
+  Nanonets model, and `music` picks `AceStep_1_5_XL_Turbo_INT8`, which replaces `AceStep_1_5_Turbo`.
+- `WhisperLargeV3` is gone from deAPI's catalog; the docs no longer mention it. Test fixtures
+  no longer use the retired models.
 
 ### Fixed
 - Hermes Agent MCP setup in `references/mcp.md` and `SKILL.md`: the server goes into

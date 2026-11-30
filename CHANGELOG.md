@@ -43,6 +43,8 @@
   chat models by `pricing`.
 - `deapi-api`: the OpenAI-compatible video examples (`openai_examples.py`, `.ts`, `openai.md`)
   default to LTX-2.5 (`Ltx2_5_22B_Dist_INT8`); LTX-2.3 stays available.
+- `references/mcp.md`: the server has 54 tools; the account and API key tools are listed, outside
+  the recommended set. `tests/fixtures/mcp_tools.json` is refreshed from the server's tool list.
 - `openai.md` no longer says `/v1/chat/completions` is not served; only `/v1/responses` is
   missing. Chat completions are the one endpoint that streams.
 - `tools/scan_leaks.py` no longer warns about chat wording in skill content.

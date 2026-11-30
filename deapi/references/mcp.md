@@ -86,7 +86,7 @@ script. The server does not store the key.
 
 ## Recommended tool set
 
-The server has 45 tools. If the client lets the user choose which are enabled (for example
+The server has 54 tools. If the client lets the user choose which are enabled (for example
 `tools.default_enabled` in a Hermes manifest), recommend these 29: the generation tools,
 job status, the model list, and the price tools for long or expensive jobs. Whether Claude
 Code can disable single tools of a server is not verified.
@@ -139,6 +139,11 @@ Price tools (9), for video and long audio: `text_to_video_price`, `image_to_vide
 Add `get_balance` only with an ADMIN key; with an API-role key it fails. The other price
 tools (`text_to_image_price` and the like) exist but are rarely needed: images, speech and
 embeddings are cheap, and the price comes back with the result.
+
+Account tools (9) are not in the recommended set: `get_account`, `get_account_usage`,
+`list_payments`, `list_api_keys`, `get_api_key` and `get_api_key_usage` read the account and
+need an ADMIN key (except a key's own details and usage); `create_api_key`, `update_api_key`
+and `delete_api_key` change nothing unless the server runs with key management turned on.
 
 ## Order of calls
 

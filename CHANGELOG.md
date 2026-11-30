@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 - 2026-11-30
 
 ### Added
 - `transcribe --sync`: fast transcription of short audio clips (voice notes, spoken
@@ -25,19 +25,6 @@
   (bodies, top-level price quotes, per-page status and `reason`, errors).
 - `references/mcp.md`: `web_search`, `web_contents` and their price tools.
 - `tests/fixtures/openapi.json` refreshed from the public spec (web endpoints, `alt_formats`).
-
-### Changed
-- Chat is never retried automatically: the examples turn the OpenAI SDKs' retries off for chat
-  (`max_retries=0`, `maxRetries: 0`), since every repeat is billed. `openai.md` also covers
-  `reasoning_effort` `none`/`minimal` (thinking off) and `invalid_value`, `reasoning_details`
-  of `seed-2.0-lite`, `seed-2.0-pro` and `seed-2.1-turbo`, the `temperature` range, and finds
-  chat models by `pricing`.
-- `deapi-api`: the OpenAI-compatible video examples (`openai_examples.py`, `.ts`, `openai.md`)
-  default to LTX-2.5 (`Ltx2_5_22B_Dist_INT8`); LTX-2.3 stays available.
-
-## 2.1.0 - 2026-11-23
-
-### Added
 - Chat completions with deAPI's LLMs, served to every account since 20 November 2026 on the
   OpenAI-compatible API only: `deapi-api` covers models and prices from `GET /v1/models`, cost
   per call (`usage.cost`, `X-DeAPI-Cost`), streaming, reasoning, tools, structured outputs,
@@ -49,6 +36,13 @@
 - README: the Hermes `deapi-provider` plugin for deAPI chat models, the Vercel AI SDK provider.
 
 ### Changed
+- Chat is never retried automatically: the examples turn the OpenAI SDKs' retries off for chat
+  (`max_retries=0`, `maxRetries: 0`), since every repeat is billed. `openai.md` also covers
+  `reasoning_effort` `none`/`minimal` (thinking off) and `invalid_value`, `reasoning_details`
+  of `seed-2.0-lite`, `seed-2.0-pro` and `seed-2.1-turbo`, the `temperature` range, and finds
+  chat models by `pricing`.
+- `deapi-api`: the OpenAI-compatible video examples (`openai_examples.py`, `.ts`, `openai.md`)
+  default to LTX-2.5 (`Ltx2_5_22B_Dist_INT8`); LTX-2.3 stays available.
 - `openai.md` no longer says `/v1/chat/completions` is not served; only `/v1/responses` is
   missing. Chat completions are the one endpoint that streams.
 - `tools/scan_leaks.py` no longer warns about chat wording in skill content.

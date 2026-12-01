@@ -4,7 +4,7 @@ description: "Builds apps on deAPI: native API, OpenAI SDKs, webhooks. Helps dev
 license: MIT
 compatibility: Reference for any agent that reads skills; it runs nothing by itself. Code examples need Python 3.9+ or Node.js 18+ and a DEAPI_API_KEY in the application's environment.
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
   author: "deAPI"
   hermes:
     tags:

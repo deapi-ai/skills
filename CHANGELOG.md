@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.1 - 2026-12-01
+
+### Changed
+- Synchronous (fast) transcription (`transcribe --sync`, `POST /api/v2/audio/transcriptions/sync`)
+  is now available to all accounts; the limited-availability notes were removed from the
+  skills, references, README and the script's help and hints. Error handling for a 404 / 422
+  on `model` is unchanged: exit 7 with a hint to run the same command without `--sync`.
+
 ## 2.1.0 - 2026-11-30
 
 ### Added

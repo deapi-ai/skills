@@ -168,8 +168,8 @@ and `delete_api_key` change nothing unless the server runs with key management t
   `audio_transcription_sync_price`) returns the text in the same call, with no job to
   check; it detects the language itself. **Longer audio needs `audio_transcription`**: the
   tool answers 422 on `source_file` (or `duration_seconds` for the price) with the current
-  limit. It is in limited availability: accounts without access get a 404 or a 422 on
-  `model`; use `audio_transcription` then too.
+  limit. A 404 or a 422 on `model` means it is not available for that request; use
+  `audio_transcription` then too.
 - **Transcription language:** pass `lang` only when the spoken language is known; keep the
   default `WhisperLargeV3Ct2`.
 - **Long transcripts** can be cut by the client's limit on tool results. Call the

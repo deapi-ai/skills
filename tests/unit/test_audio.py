@@ -666,7 +666,7 @@ class SyncTranscribeTests(AudioTest):
             "errors": {"model": ["This model is not available on your plan."]}}))
         res = self.run_cli("transcribe", self.wav("note.wav"), "--sync")
         self.assertEqual(res.code, core.EXIT_VALIDATION)
-        self.assertIn("limited availability", res.error["hint"])
+        self.assertIn("not available", res.error["hint"])
         self.assertIn("without --sync", res.error["hint"])
 
     def test_too_long_by_the_api(self):

@@ -12,8 +12,8 @@
    the snapshot and print added/removed paths and request fields. Never fails.
 
 Snapshot: tests/fixtures/openapi.json (public spec, https://docs.deapi.ai/openapi.json),
-plus tests/fixtures/openapi_limited.json (endpoints in limited availability that the
-public spec does not list yet; not used for --drift).
+plus tests/fixtures/openapi_limited.json (endpoints that the public spec does not
+list yet; not used for --drift).
 Usage: python tools/check_openapi.py [--spec FILE] [--drift URL_OR_FILE]
 """
 
@@ -50,7 +50,7 @@ def load_spec(source):
 
 
 def with_limited(data):
-    """The spec plus the endpoints in limited availability (openapi_limited.json)."""
+    """The spec plus the endpoints it does not list yet (openapi_limited.json)."""
     extra = load_spec(LIMITED)
     data = dict(data)
     data["paths"] = dict(data.get("paths") or {}, **extra["paths"])

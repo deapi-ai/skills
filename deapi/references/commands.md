@@ -227,8 +227,8 @@ currently limited to 60 s (the API sets the limit and may change it; see https:/
 | `--duration SEC --quote` without a source | The price for that length (a length above the limit gets exit 7). |
 | `--lang`, `--diarize`, `--metadata`, links | Refused (exit 2): run without `--sync`. |
 
-Synchronous transcription is in limited availability; accounts without access get a 404 or
-a 422 on `model`. The script reports both as exit 7 with a hint: **run the same command
+A 404 or a 422 on `model` means synchronous transcription is not available for that
+request. The script reports both as exit 7 with a hint: **run the same command
 without `--sync`**, which is the regular transcription. The script checks no length or
 size itself: a clip that is too long or too large gets exit 7 with the API's message, the
 current limit included, and the same hint.

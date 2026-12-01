@@ -155,7 +155,7 @@ python3 deapi/scripts/deapi.py account
 
 | Command | What it does | Cost |
 |---|---|---|
-| `transcribe` (alias `stt`) | Transcript of a file or a YouTube, X, TikTok, Twitch or Kick link; language, timestamps, speakers, `--subtitles srt\|vtt`; `--sync`: fast transcription of a short audio clip, text at once (limited availability) | paid |
+| `transcribe` (alias `stt`) | Transcript of a file or a YouTube, X, TikTok, Twitch or Kick link; language, timestamps, speakers, `--subtitles srt\|vtt`; `--sync`: fast transcription of a short audio clip, text at once | paid |
 | `image`, `edit` | Image from text; edit one or more images with a prompt | paid |
 | `ocr`, `rmbg`, `upscale` | Text from an image; background removal; image upscaling | paid |
 | `video`, `animate` | Video from text; animate an image (first and last frame, or references) | paid |

@@ -26,7 +26,7 @@ Every job endpoint has a free quote at the same path plus `/price`.
 | Text to speech, voice clone, voice design | `POST /api/v2/audio/speech` | multipart |
 | Music | `POST /api/v2/audio/music` | multipart |
 | Transcription of a file or a link | `POST /api/v2/audio/transcriptions` | multipart |
-| Transcription of a short file, result in the response (limited availability, see [below](#synchronous-transcription)) | `POST /api/v2/audio/transcriptions/sync` | multipart |
+| Transcription of a short file, result in the response (see [below](#synchronous-transcription)) | `POST /api/v2/audio/transcriptions/sync` | multipart |
 | Embeddings | `POST /api/v2/embeddings` | JSON |
 | Prompt booster (synchronous) | `POST /api/v2/prompts/enhancements` | multipart |
 | Web search (synchronous, see [below](#web-search-and-page-contents)) | `POST /api/v2/web/search` | JSON |
@@ -186,8 +186,8 @@ https://docs.deapi.ai), so do not hardcode them: handle the 422. **Longer audio 
 to the asynchronous `POST /api/v2/audio/transcriptions`**, as do links and jobs that need
 `lang` or speaker labels.
 
-Synchronous transcription is in limited availability; accounts without access get a 404 or a
-422 on `model`. Keep the asynchronous path as the fallback.
+A 404 or a 422 on `model` means synchronous transcription is not available for that request.
+Keep the asynchronous path as the fallback.
 
 Multipart fields:
 

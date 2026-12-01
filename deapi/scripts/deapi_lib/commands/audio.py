@@ -57,9 +57,9 @@ SYNC_TS_LEVELS = ("segment", "word")
 SYNC_TOO_LONG = ("If the audio is too long for fast transcription, run the same command "
                  "without --sync (regular transcription). Otherwise fix the file as the "
                  "message says.")
-SYNC_UNAVAILABLE = ("Synchronous transcription is in limited availability; accounts without "
-                    "access get a 404 or a 422 on `model`. Run the same command without "
-                    "--sync (the regular transcription).")
+SYNC_UNAVAILABLE = ("Synchronous transcription is not available for this request (HTTP 404 "
+                    "or 422 on `model`). Run the same command without --sync (the regular "
+                    "transcription).")
 
 
 def register(sub):
@@ -107,8 +107,8 @@ def register(sub):
                "  deapi.py transcribe --duration 3600 --platform youtube --quote\n"
                "  deapi.py transcribe voice-note.ogg --sync\n"
                "--sync: fast transcription of a short local audio clip, the text comes back "
-               "at once (no job to wait for); longer audio: run without --sync. Limited "
-               "availability; without access, run without --sync.\n"
+               "at once (no job to wait for); longer audio, or when it is not available: run "
+               "without --sync.\n"
                "Links: YouTube, X (posts and Spaces), Twitch, Kick, TikTok. TikTok cannot be "
                "priced from the link: ask the user for the length and pass --duration.\n"
                "Price for a length without a link or a file: --duration SEC --quote, with "
@@ -140,7 +140,7 @@ def register(sub):
     p.add_argument("--sync", action="store_true",
                    help="fast transcription of a short local audio clip: the text comes "
                         "back in the same request and the model detects the language; "
-                        "longer audio: run without --sync (limited availability)")
+                        "longer audio: run without --sync")
     p.set_defaults(func=cmd_transcribe)
 
     p = core.add_command(
@@ -994,7 +994,7 @@ def _run_sync(ctx, job, args):
     except core.DeapiError as exc:
         if exc.details.get("http_status") == 404:
             raise core.DeapiError(
-                "Synchronous transcription is not available for this account (HTTP 404).",
+                "Synchronous transcription is not available for this request (HTTP 404).",
                 core.EXIT_VALIDATION, SYNC_UNAVAILABLE, http_status=404)
         fields = {item.split(":", 1)[0].strip() for item in exc.details.get("errors") or []}
         if exc.code == core.EXIT_VALIDATION and "model" in fields:

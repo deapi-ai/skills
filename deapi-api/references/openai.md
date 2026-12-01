@@ -121,7 +121,7 @@ for m in deapi.models.list().data:
   at the cached price. To cap a call, set `max_tokens` and compute the worst case from
   `pricing`. Store `usage.cost` per call for your own accounting.
 - **Reasoning:** `reasoning_effort` (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`)
-  as far as the model accepts it; `none` and `minimal` turn thinking off. `glm-5.3` takes only
+  as far as the model accepts it; `none` turns thinking off on most models (`minimal` only on some). `glm-5.3` takes only
   `low`, `high` and `max` (thinking cannot be turned off), `gpt-6-luna` has no `minimal`; a
   level the model lacks is a 400 whose message lists the accepted ones, and a value outside
   the list is 400 `invalid_value`. Thinking comes back in `message.reasoning_content`
@@ -133,11 +133,14 @@ for m in deapi.models.list().data:
 - **Parameters:** a field missing from the model's `supported_parameters` is rejected (400
   `unsupported_parameter`), not dropped. `n` must be 1; `logprobs` is rejected. `json_object`
   works everywhere, `json_schema` only where `supported_parameters` has `structured_outputs`
-  (not `glm-5.3`). `stop` is missing on `glm-5.3` and `gpt-6-luna`. `temperature` is 0-2;
+  (not `glm-5.3`). `stop` is missing on `glm-5.3` and `gpt-6-luna`, and some models take it only with
+  `reasoning_effort: "none"`. `temperature` is 0-2;
   `kimi-k3` accepts only
   `temperature` 0, 0.6 or 1, `top_p` 0.95 and `presence_penalty`/`frequency_penalty` 0; other
   values return 400 `unsupported_value`.
-- **Tools:** OpenAI function calling (`tools`, `tool_choice`, `parallel_tool_calls`); on
+- **Tools:** OpenAI function calling (`tools`, `tool_choice`, `parallel_tool_calls`).
+  `tool_choice: "auto"` works on every model; `"required"` or a named function only on some (400
+  elsewhere, even though `supported_parameters` lists `tool_choice`). On
   `finish_reason: "tool_calls"` append the assistant message and a `role: "tool"` message with
   `tool_call_id`, then call again.
 - **Images in:** `image_url` content parts on models with `image` in

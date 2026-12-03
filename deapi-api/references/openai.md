@@ -106,8 +106,8 @@ for m in deapi.models.list().data:
               float(pricing["prompt"]) * 1e6, float(pricing["completion"]) * 1e6)
 ```
 
-- **Models:** 13 at the time of writing (`deepseek-v4.1-flash`, `deepseek-v4.1-flash:economy`,
-  `glm-5.3`, `glm-5.3-flash`, `gpt-6-luna`, `hy3`, `kimi-k3`, `qwen3.8-flash`, `qwen3.8-max`,
+- **Models:** 14 at the time of writing (`deepseek-v4.1-flash`, `deepseek-v4.1-flash:economy`,
+  `gemini-3.8-flash`, `glm-5.3`, `glm-5.3-flash`, `gpt-6-luna`, `hy3`, `kimi-k3`, `qwen3.8-flash`, `qwen3.8-max`,
   `seed-2.0-lite`, `seed-2.0-mini`, `seed-2.0-pro`, `seed-2.1-turbo`), available to every account.
   Build on `GET /v1/models`: chat entries are the ones with `pricing` (`prompt`,
   `completion`, `input_cache_read`, `input_cache_write` where billed; USD per token), and they
@@ -122,12 +122,12 @@ for m in deapi.models.list().data:
   `pricing`. Store `usage.cost` per call for your own accounting.
 - **Reasoning:** `reasoning_effort` (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`)
   as far as the model accepts it; `none` turns thinking off on most models (`minimal` only on some). `glm-5.3` takes only
-  `low`, `high` and `max` (thinking cannot be turned off), `gpt-6-luna` has no `minimal`; a
+  `low`, `high` and `max` (thinking cannot be turned off), `gpt-6-luna` has no `minimal`, `gemini-3.8-flash` has no `none`; a
   level the model lacks is a 400 whose message lists the accepted ones, and a value outside
   the list is 400 `invalid_value`. Thinking comes back in `message.reasoning_content`
   (`delta.reasoning_content` when streamed) and is billed as output. `seed-2.0-lite`,
-  `seed-2.0-pro` and `seed-2.1-turbo` also return `reasoning_details`: send it back with the
-  assistant message in the next turn.
+  `seed-2.0-pro`, `seed-2.1-turbo` and `gemini-3.8-flash` also return `reasoning_details`: send it back
+  with the assistant message in the next turn (`gemini-3.8-flash` returns at most one tool call per turn).
   `max_tokens` covers thinking and answer together: a low cap can return an empty `content`
   with `finish_reason: "length"`, and that call is still billed.
 - **Parameters:** a field missing from the model's `supported_parameters` is rejected (400
@@ -140,7 +140,7 @@ for m in deapi.models.list().data:
   values return 400 `unsupported_value`.
 - **Tools:** OpenAI function calling (`tools`, `tool_choice`, `parallel_tool_calls`).
   `tool_choice: "auto"` works on every model; `"required"` or a named function only on some (400
-  elsewhere, even though `supported_parameters` lists `tool_choice`). On
+  elsewhere; `supported_parameters` lists `tool_choice` only where it works). On
   `finish_reason: "tool_calls"` append the assistant message and a `role: "tool"` message with
   `tool_call_id`, then call again.
 - **Images in:** `image_url` content parts on models with `image` in

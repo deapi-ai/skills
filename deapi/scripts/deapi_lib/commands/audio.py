@@ -52,7 +52,7 @@ SUBTITLE_CUE = 2 * SUBTITLE_LINE
 # reply. The API sets and enforces the length and size limits (they can change), so the
 # script checks none of them and passes the API's message on.
 SYNC_PATH = "/api/v2/audio/transcriptions/sync"
-SYNC_MODEL = "FluidSpeechPro"   # the endpoint's model (not in the catalog); --model overrides it
+SYNC_MODEL = "FluidSpeechPro"   # the endpoint's model (audio_sync2text); --model overrides it
 SYNC_TS_LEVELS = ("segment", "word")
 SYNC_TOO_LONG = ("If the audio is too long for fast transcription, run the same command "
                  "without --sync (regular transcription). Otherwise fix the file as the "

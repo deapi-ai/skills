@@ -127,7 +127,7 @@ for m in deapi.models.list().data:
   the list is 400 `invalid_value`. Thinking comes back in `message.reasoning_content`
   (`delta.reasoning_content` when streamed) and is billed as output. `seed-2.0-lite`,
   `seed-2.0-pro`, `seed-2.1-turbo` and `gemini-3.8-flash` also return `reasoning_details`: send it back
-  with the assistant message in the next turn (`gemini-3.8-flash` returns at most one tool call per turn).
+  with the assistant message in the next turn.
   `max_tokens` covers thinking and answer together: a low cap can return an empty `content`
   with `finish_reason: "length"`, and that call is still billed.
 - **Parameters:** a field missing from the model's `supported_parameters` is rejected (400
@@ -297,7 +297,7 @@ native `…/price` endpoint (chat reports its cost in each response instead). No
 | You need | Use |
 |---|---|
 | OCR, background removal, image or video upscale, music, audio to video, video description | native API (`references/native-api.md`) or the `deapi` skill |
-| Transcription of YouTube, X, Twitch, Kick, TikTok or X Spaces links | native `POST /api/v2/audio/transcriptions` with `source_url` |
+| Transcription of YouTube, X, Twitch, Kick, TikTok, Instagram or X Spaces links | native `POST /api/v2/audio/transcriptions` with `source_url` |
 | Voice cloning | native `POST /api/v2/audio/speech` with `mode=voice_clone` |
 | Price quotes, webhooks, prompt booster, partner models (`gpt-image-*`, `nano-banana-*`, …) | native API |
 | Last frame or reference images/videos for video | native `POST /api/v2/videos/animations` |

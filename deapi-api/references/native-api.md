@@ -358,7 +358,7 @@ Rate-limited responses (successes included) carry:
 | Audio | 20 MB |
 | Voice-clone and music reference audio | 15 MB |
 | Image | 10 MB, 64-5000 px per side |
-| Links (YouTube, X, Twitch, Kick, TikTok, X Spaces) | by duration; up to 600 minutes for X Spaces, X, Kick and Twitch |
+| Links (YouTube, X, Twitch, Kick, TikTok, Instagram, X Spaces) | by duration; up to 600 minutes for X Spaces, X, Kick and Twitch |
 
 Model limits (characters, frames, durations) come from `info.limits`. For long media prefer a
 link source where the endpoint accepts one (`source_url` in transcription, `video_url` in video

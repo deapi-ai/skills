@@ -43,10 +43,10 @@ still have created a paid job. The script exits with code 9 instead of resubmitt
 | `animate` | `POST /videos/animations` (multipart: `first_frame_image`, `last_frame_image`, `ref_images[]`, `ref_videos[]`, `ref_audios[]`) | JSON with size, frames, fps and reference counts |
 | `audio-video` | `POST /videos/audio-syncs` (multipart) | JSON like a video quote |
 | `video-upscale` | `POST /videos/upscales` (multipart `video`) | `width`, `height`, `duration` from the file header, or the file |
-| `describe` | `POST /videos/descriptions` (`video_url` or `video_file`) | `video_url`, or `duration_seconds` (+ `platform` for TikTok) |
+| `describe` | `POST /videos/descriptions` (`video_url` or `video_file`) | `video_url`, or `duration_seconds` (+ `platform` for TikTok and Instagram) |
 | `tts` | `POST /audio/speech` (multipart; `ref_audio` for a clone) | JSON without the recording |
 | `music` | `POST /audio/music` (multipart) | JSON without seed and format |
-| `transcribe` | `POST /audio/transcriptions` (`source_url` or `source_file`) | `source_url`, or `duration_seconds` (+ `platform` for TikTok) |
+| `transcribe` | `POST /audio/transcriptions` (`source_url` or `source_file`) | `source_url`, or `duration_seconds` (+ `platform` for TikTok and Instagram) |
 | `transcribe --sync` | `POST /audio/transcriptions/sync` (multipart `source_file`, a short clip; the transcript is in the response, no job) | `model`, `duration_seconds` (or the file when its length is unknown) |
 | `embed` | `POST /embeddings` (JSON) | `input`, `model` |
 | `web search` | `POST /web/search` (JSON; results in the reply, no job) | the same body; the price comes back at the top level |

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Instagram links in `transcribe` and `describe`. Like TikTok, deAPI cannot price them from
+  the link, so the script asks for `--duration` and quotes with `platform: instagram`;
+  `transcribe --platform instagram` prices a length alone.
+
+### Changed
+- `deapi-api`: `gemini-3.8-flash` returns parallel tool calls like the other models; the
+  one-call-per-turn note was removed. Link lists in both skills include Instagram.
+
 ## 2.1.1 - 2026-12-01
 
 ### Changed

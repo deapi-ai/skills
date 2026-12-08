@@ -44,7 +44,8 @@ QUOTE_ONLY_SAMPLES = [
 TS_LEVELS = ("segment", "word", "char")
 # --platform for a price by length: the API's `platform` values, plus "x" and "file".
 QUOTE_PLATFORMS = {"file": None, "youtube": "youtube", "x": "twitter", "twitter": "twitter",
-                   "twitch": "twitch", "kick": "kick", "tiktok": "tiktok"}
+                   "twitch": "twitch", "kick": "kick", "tiktok": "tiktok",
+                   "instagram": "instagram"}
 SUBTITLE_FORMATS = ("srt", "vtt")
 SUBTITLE_LINE = 42          # characters per subtitle line
 SUBTITLE_CUE = 2 * SUBTITLE_LINE
@@ -109,12 +110,13 @@ def register(sub):
                "--sync: fast transcription of a short local audio clip, the text comes back "
                "at once (no job to wait for); longer audio, or when it is not available: run "
                "without --sync.\n"
-               "Links: YouTube, X (posts and Spaces), Twitch, Kick, TikTok. TikTok cannot be "
-               "priced from the link: ask the user for the length and pass --duration.\n"
+               "Links: YouTube, X (posts and Spaces), Twitch, Kick, TikTok, Instagram. TikTok and "
+               "Instagram cannot be priced from the link: ask the user for the length and "
+               "pass --duration.\n"
                "Price for a length without a link or a file: --duration SEC --quote, with "
                "--platform when the media will come from a link. Never invent a link.")
     p.add_argument("source", nargs="?", metavar="SOURCE",
-                   help="YouTube/X/Twitch/Kick/TikTok link, local file or job:<id>")
+                   help="YouTube/X/Twitch/Kick/TikTok/Instagram link, local file or job:<id>")
     p.add_argument("--url", help="media link (same as SOURCE)")
     p.add_argument("--file", help="local audio/video file (same as SOURCE)")
     p.add_argument("--lang", help="spoken language, ISO 639-1 (en, pl, ...); set it only "
@@ -130,7 +132,7 @@ def register(sub):
     p.add_argument("--metadata", action="store_true",
                    help="include source metadata for links (title, channel; small surcharge)")
     p.add_argument("--duration", type=float,
-                   help="length in seconds for the quote: required for TikTok links; for a "
+                   help="length in seconds for the quote: required for TikTok and Instagram links; for a "
                         "file only used when its length cannot be read (never lowers it); "
                         "ignored for other links; without a source, with --quote: the price "
                         "for this length")
@@ -820,7 +822,7 @@ def cmd_transcribe(ctx, args):
             "Give exactly one source: a link or a file.", core.EXIT_USAGE,
             None if given else "For a price by length alone, without a link or a file, run "
             "`deapi.py transcribe --duration SECONDS --quote` (add --platform youtube, x, "
-            "twitch, kick or tiktok when the media will come from a link). Never invent a "
+            "twitch, kick, tiktok or instagram when the media will come from a link). Never invent a "
             "link to get a quote.")
     if args.platform:
         raise core.DeapiError(
@@ -832,14 +834,14 @@ def cmd_transcribe(ctx, args):
     platform = core.detect_platform(source) if core.is_url(source) else None
     if core.is_url(source) and not platform and not _host(source).endswith(".deapi.ai"):
         raise core.DeapiError(
-            "Links are accepted from YouTube, X (posts and Spaces), Twitch, Kick and TikTok "
-            "only. Download the file and pass it instead, or use the deAPI MCP tools, which "
+            "Links are accepted from YouTube, X (posts and Spaces), Twitch, Kick, TikTok and "
+            "Instagram only. Download the file and pass it instead, or use the deAPI MCP tools, which "
             "accept file URLs.", core.EXIT_USAGE)
-    if platform == "tiktok" and not args.duration:
-        # TikTok cannot be priced from the link and no safe upper bound exists.
+    if platform in core.LENGTH_PRICED and not args.duration:
+        # TikTok and Instagram cannot be priced from the link; no safe upper bound exists.
         raise core.DeapiError(
-            "TikTok links cannot be priced from the link. Ask the user how long the video "
-            "is and pass --duration SECONDS.", core.EXIT_USAGE,
+            "%s links cannot be priced from the link. Ask the user how long the video "
+            "is and pass --duration SECONDS." % core.LENGTH_PRICED[platform], core.EXIT_USAGE,
             "Do not guess the length: the quote, and the cost limit, depend on it.")
 
     model = _transcribe_model(ctx, args, lang)
@@ -850,8 +852,8 @@ def cmd_transcribe(ctx, args):
         if args.metadata:
             options["include_metadata"] = True
         fields = dict(options, source_url=source)
-        if platform == "tiktok":
-            # Only TikTok is priced by a length the user gives.
+        if platform in core.LENGTH_PRICED:
+            # Only TikTok and Instagram are priced by a length the user gives.
             quote_fields = dict(options, duration_seconds=args.duration, platform=platform)
             info["duration_seconds"] = args.duration
             info["duration_from"] = "--duration"
@@ -897,7 +899,7 @@ def cmd_transcribe(ctx, args):
     try:
         result = ctx.run(job, args)
     except core.DeapiError as exc:
-        if platform and platform != "tiktok" and exc.code == core.EXIT_VALIDATION \
+        if platform and platform not in core.LENGTH_PRICED and exc.code == core.EXIT_VALIDATION \
                 and "metadata" in exc.message.lower():
             exc.hint = ("deAPI could not read the link's details. Check that it is public; "
                         "if it is, download the file and pass the file instead.")

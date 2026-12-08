@@ -111,7 +111,7 @@ Generation (18, plus `audio_transcription_sync` where the account has it):
 | Fast transcription of a short audio clip (voice note), text right away; longer audio: `audio_transcription` | `audio_transcription_sync` | `transcribe FILE --sync` |
 | Transcribe X Spaces | `audio_url_transcription` | `transcribe LINK` |
 | Transcribe a video file | `video_file_transcription` | `transcribe FILE` |
-| Transcribe a video link (YouTube, X, Twitch, Kick, TikTok) | `video_url_transcription` | `transcribe LINK` |
+| Transcribe a video link (YouTube, X, Twitch, Kick, TikTok, Instagram) | `video_url_transcription` | `transcribe LINK` |
 | Embeddings | `text_to_embedding` | `embed` |
 | Prompt booster | `prompt_booster` | `boost` |
 
@@ -161,8 +161,9 @@ and `delete_api_key` change nothing unless the server runs with key management t
 
 ## Pitfalls
 
-- **TikTok cannot be quoted from the link.** `video_url_transcription_price` and
-  `video_description_price` need `duration_seconds` with `platform: "tiktok"`: ask the user
+- **TikTok and Instagram cannot be quoted from the link.** `video_url_transcription_price` and
+  `video_description_price` need `duration_seconds` with `platform: "tiktok"` or
+  `"instagram"`: ask the user
   for the length. Set `platform` whenever you quote by duration; it changes the price.
 - **Fast transcription of short clips** (`audio_transcription_sync`, price:
   `audio_transcription_sync_price`) returns the text in the same call, with no job to

@@ -16,7 +16,8 @@ over HTTPS only, and never sends the key with it.
 ## What the script sends
 
 - **To `api.deapi.ai`:** the prompt and parameters of the job, and the files the user pointed
-  to (multipart upload, streamed from disk). Media links (YouTube, X, Twitch, Kick, TikTok)
+  to (multipart upload, streamed from disk). Media links (YouTube, X, Twitch, Kick, TikTok,
+  Instagram)
   are passed to deAPI as text; deAPI fetches them, the script does not. The same holds
   for `web search` queries and `web contents` URLs: deAPI searches and reads the pages.
 - **Price quotes** send only parameters and, where the API allows it, sizes and durations

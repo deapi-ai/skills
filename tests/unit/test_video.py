@@ -433,6 +433,20 @@ class DescribeTest(VideoTest):
         self.assertEqual(self.submit_call().field("video_url"), url)
         self.assert_spec()
 
+    def test_instagram_needs_duration(self):
+        url = "https://www.instagram.com/reel/abc123/"
+        res = self.run_cli("describe", url)
+        self.assertEqual(res.code, core.EXIT_USAGE)
+        self.assertIn("Instagram", res.error["message"])
+        self.assertEqual(self.fake.calls, [])
+        self.ok(self.run_cli("describe", url, "--duration", "40"))
+        quote = self.quote_call()
+        self.assertEqual(quote.field("platform"), "instagram")
+        self.assertEqual(quote.field("duration_seconds"), "40.0")
+        self.assertNotIn("video_url", quote.fields)
+        self.assertEqual(self.submit_call().field("video_url"), url)
+        self.assert_spec()
+
     def test_preset_checked_against_model(self):
         res = self.run_cli("describe", self.YT, "--preset", "detail")
         self.assertEqual(res.code, core.EXIT_USAGE)

@@ -65,7 +65,7 @@ ffmpeg -ss 3 -i clip.mp4 -frames:v 1 frame.png
 ```
 
 **What happens in a video:** `deapi.py describe "<link>" --preset fast --quote`, then without
-`--quote`. For TikTok ask the user for the length first: `--duration 40`.
+`--quote`. For TikTok and Instagram ask the user for the length first: `--duration 40`.
 
 ## Speech and music
 
@@ -139,7 +139,7 @@ ones (the user runs them, or approves running them):
 | Unsupported video format | `ffmpeg -i in.mkv -c:v libx264 -c:a aac out.mp4` |
 | Image too large or too small | the error gives the size; `ffmpeg -i in.png -vf scale=W:H out.png` |
 | Video too long for upscale | the error gives the limit; `ffmpeg -i in.mp4 -t SECONDS -c copy part.mp4` |
-| A file the user has as a web link (not YouTube/X/Twitch/Kick/TikTok) | the user downloads it first, or use the MCP tools, which take URLs |
+| A file the user has as a web link (not YouTube/X/Twitch/Kick/TikTok/Instagram) | the user downloads it first, or use the MCP tools, which take URLs |
 
 ## Resuming and checking jobs
 

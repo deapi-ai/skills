@@ -133,7 +133,7 @@ PREFERENCES = {
     "describe": [r"marlin"],
     "tts": [r"kokoro"],
     "music": [r"acestep\w*_xl\w*turbo", r"acestep\w*_xl", r"ace"],
-    # Ct2 gives word timestamps, diarization and TikTok, and honours `lang`.
+    # Ct2 gives word timestamps, diarization, TikTok and Instagram, and honours `lang`.
     "transcribe": [r"ct2", r"whisper"],
     "embed": [r"bge"],
 }
@@ -166,7 +166,10 @@ PLATFORMS = (
     (r"(^|\.)twitch\.tv$", "twitch"),
     (r"(^|\.)kick\.com$", "kick"),
     (r"(^|\.)tiktok\.com$", "tiktok"),
+    (r"(^|\.)instagram\.com$", "instagram"),
 )
+# Platforms deAPI cannot price from the link: the quote needs the length from the user.
+LENGTH_PRICED = {"tiktok": "TikTok", "instagram": "Instagram"}
 
 # ------------------------------------------------------------- file kinds ---
 

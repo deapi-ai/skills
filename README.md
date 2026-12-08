@@ -33,7 +33,7 @@ above your limit (0.25 USD per job by default).
 
 | Skill | Use it to | How it works |
 |---|---|---|
-| **[deapi](deapi)** | Get something done now: transcribe or subtitle a file or a YouTube, X, TikTok, Twitch or Kick link; generate, edit and upscale images; remove backgrounds; read text from images (OCR); turn text or a photo into video and describe videos; speech with preset voices, a cloned voice or a designed voice; music; embeddings; better prompts; job status; account and key limits. | A helper script (`deapi/scripts/deapi.py`, Python 3.9+, standard library only), or the deAPI MCP tools when they are connected. |
+| **[deapi](deapi)** | Get something done now: transcribe or subtitle a file or a YouTube, X, TikTok, Instagram, Twitch or Kick link; generate, edit and upscale images; remove backgrounds; read text from images (OCR); turn text or a photo into video and describe videos; speech with preset voices, a cloned voice or a designed voice; music; embeddings; better prompts; job status; account and key limits. | A helper script (`deapi/scripts/deapi.py`, Python 3.9+, standard library only), or the deAPI MCP tools when they are connected. |
 | **[deapi-api](deapi-api)** | Build deAPI into an application: the native API v2, async jobs and webhooks, WebSockets, limits and errors, keys and usage, and OpenAI SDKs pointed at `https://oai.deapi.ai/v1`, including chat completions with deAPI's open LLMs. | Reference pages and tested code examples (Python, TypeScript, Node, curl). It runs nothing on its own. |
 
 ## Install
@@ -155,7 +155,7 @@ python3 deapi/scripts/deapi.py account
 
 | Command | What it does | Cost |
 |---|---|---|
-| `transcribe` (alias `stt`) | Transcript of a file or a YouTube, X, TikTok, Twitch or Kick link; language, timestamps, speakers, `--subtitles srt\|vtt`; `--sync`: fast transcription of a short audio clip, text at once | paid |
+| `transcribe` (alias `stt`) | Transcript of a file or a YouTube, X, TikTok, Instagram, Twitch or Kick link; language, timestamps, speakers, `--subtitles srt\|vtt`; `--sync`: fast transcription of a short audio clip, text at once | paid |
 | `image`, `edit` | Image from text; edit one or more images with a prompt | paid |
 | `ocr`, `rmbg`, `upscale` | Text from an image; background removal; image upscaling | paid |
 | `video`, `animate` | Video from text; animate an image (first and last frame, or references) | paid |

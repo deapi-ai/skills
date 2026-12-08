@@ -381,6 +381,18 @@ class TranscribeTests(AudioTest):
         self.assertEqual(quote.field("include_metadata"), "1")
         self.assertIsNone(quote.field("source_url"))
 
+    def test_instagram_needs_length(self):
+        url = "https://www.instagram.com/reel/abc123/"
+        res = self.run_cli("transcribe", url)
+        self.assertEqual(res.code, core.EXIT_USAGE)
+        self.assertIn("Instagram", res.error["message"])
+        self.assertEqual(self.fake.calls, [])
+        self.run_cli("transcribe", url, "--duration", "40", "--quote")
+        quote = self.quote()
+        self.assertEqual((quote.field("platform"), quote.field("duration_seconds")),
+                         ("instagram", "40.0"))
+        self.assertIsNone(quote.field("source_url"))
+
     def test_other_links_refused(self):
         res = self.run_cli("transcribe", "https://example.com/a.mp3")
         self.assertEqual(res.code, core.EXIT_USAGE)

@@ -8,6 +8,10 @@
   `transcribe --platform instagram` prices a length alone.
 
 ### Changed
+- `deapi-api`: chat model list updated for gateway 0.1.26 (nine new models, 22 in all); `hy3` is
+  retiring on 30 December 2026 (use `hy4-flash`); `deprecation_date` and 410 `model_retired`
+  described; per-model reasoning, `stop`, `json_object` / `json_schema` and image-input limits
+  of the new models added. `README.md`: the text-only models are `glm-5.3` and `glm-5.4`.
 - `deapi-api`: `gemini-3.8-flash` returns parallel tool calls like the other models; the
   one-call-per-turn note was removed. Link lists in both skills include Instagram.
 

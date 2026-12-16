@@ -106,15 +106,20 @@ for m in deapi.models.list().data:
               float(pricing["prompt"]) * 1e6, float(pricing["completion"]) * 1e6)
 ```
 
-- **Models:** 14 at the time of writing (`deepseek-v4.1-flash`, `deepseek-v4.1-flash:economy`,
-  `gemini-3.8-flash`, `glm-5.3`, `glm-5.3-flash`, `gpt-6-luna`, `hy3`, `kimi-k3`, `qwen3.8-flash`, `qwen3.8-max`,
-  `seed-2.0-lite`, `seed-2.0-mini`, `seed-2.0-pro`, `seed-2.1-turbo`), available to every account.
+- **Models:** 22 at the time of writing (`deepseek-v4.1-flash`, `deepseek-v4.1-flash-1017`,
+  `deepseek-v4.1-flash:economy`, `gemini-3.8-flash`, `glm-5.3`, `glm-5.3-flash`, `glm-5.4`, `gpt-6-luna`,
+  `hy4`, `hy4-flash`, `kimi-k3`, `kimi-k3.1-pro`, `mimo-v2.6-flash`, `minimax-m3.1-flash`, `minimax-m4`,
+  `qwen3.8-flash`, `qwen3.8-max`, `qwen4-max`, `seed-2.0-lite`, `seed-2.0-mini`, `seed-2.0-pro`,
+  `seed-2.1-turbo`), available to every account. `hy3` retires on 30 December 2026 (use `hy4-flash`).
   Build on `GET /v1/models`: chat entries are the ones with `pricing` (`prompt`,
   `completion`, `input_cache_read`, `input_cache_write` where billed; USD per token), and they
   carry `context_length`,
   `top_provider.max_completion_tokens`, `architecture.input_modalities` and
   `supported_parameters`. They are not in the native `GET /api/v2/models`.
-  `deepseek-v4.1-flash:economy` is the same model at a lower price; pass the whole ID.
+  `deepseek-v4.1-flash:economy` is the same model at a lower price; pass the whole ID. A model with
+  a planned retirement carries `deprecation_date` (`YYYY-MM-DD`) in its entry; after that date it
+  leaves the list and every request for it (on any endpoint with a `model` field) gets 410
+  `model_retired`, with `error.retired_at` and `error.replacement` (the replacement's ID, or `null`).
 - **Cost:** no price quote; each response reports what it cost in `usage.cost` (USD), also in
   the `X-DeAPI-Cost` header when not streamed, and in the final chunk of a stream sent with
   `stream_options.include_usage`. `usage.prompt_tokens_details.cached_tokens` is the part billed
@@ -122,7 +127,8 @@ for m in deapi.models.list().data:
   `pricing`. Store `usage.cost` per call for your own accounting.
 - **Reasoning:** `reasoning_effort` (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`)
   as far as the model accepts it; `none` turns thinking off on most models (`minimal` only on some). `glm-5.3` takes only
-  `low`, `high` and `max` (thinking cannot be turned off), `gpt-6-luna` has no `minimal`, `gemini-3.8-flash` has no `none`; a
+  `low`, `high` and `max` (thinking cannot be turned off), `gpt-6-luna` has no `minimal`, `gemini-3.8-flash` has no `none`, and neither do `glm-5.4`, `minimax-m3.1-flash`, `mimo-v2.6-flash` and `minimax-m4`;
+  `kimi-k3.1-pro` takes `none` but keeps thinking, and has no `medium` or `xhigh`; a
   level the model lacks is a 400 whose message lists the accepted ones, and a value outside
   the list is 400 `invalid_value`. Thinking comes back in `message.reasoning_content`
   (`delta.reasoning_content` when streamed) and is billed as output. `seed-2.0-lite`,
@@ -132,8 +138,8 @@ for m in deapi.models.list().data:
   with `finish_reason: "length"`, and that call is still billed.
 - **Parameters:** a field missing from the model's `supported_parameters` is rejected (400
   `unsupported_parameter`), not dropped. `n` must be 1; `logprobs` is rejected. `json_object`
-  works everywhere, `json_schema` only where `supported_parameters` has `structured_outputs`
-  (not `glm-5.3`). `stop` is missing on `glm-5.3` and `gpt-6-luna`, and some models take it only with
+  works everywhere except `minimax-m3.1-flash` (no `response_format`), `json_schema` only where `supported_parameters` has `structured_outputs`
+  (not `glm-5.3`, `minimax-m3.1-flash`, `minimax-m4`). `stop` is missing on `glm-5.3`, `gpt-6-luna`, `mimo-v2.6-flash` and `minimax-m4`, and some models take it only with
   `reasoning_effort: "none"`. `temperature` is 0-2;
   `kimi-k3` accepts only
   `temperature` 0, 0.6 or 1, `top_p` 0.95 and `presence_penalty`/`frequency_penalty` 0; other
@@ -144,7 +150,7 @@ for m in deapi.models.list().data:
   `finish_reason: "tool_calls"` append the assistant message and a `role: "tool"` message with
   `tool_call_id`, then call again.
 - **Images in:** `image_url` content parts on models with `image` in
-  `architecture.input_modalities` (not `glm-5.3`, `hy3`: 400 `unsupported_content`). Send
+  `architecture.input_modalities` (not `glm-5.3`, `glm-5.4`: 400 `unsupported_content`). Send
   base64 `data:` URLs; a public URL the provider cannot fetch is 400 `invalid_image_url`.
 - Chat does not go through the GPU job queue: answers take seconds, and the 900 s timeout above
   is only needed for media jobs.

@@ -109,7 +109,7 @@ model:
   default: <a chat model ID from GET https://oai.deapi.ai/v1/models>
 ```
 
-`glm-5.3` and `hy3` are text-only and cannot handle Hermes' image tasks (vision); pick another
+`glm-5.3` and `glm-5.4` are text-only and cannot handle Hermes' image tasks (vision); pick another
 deAPI chat model, or point `auxiliary.vision` at another provider.
 
 To make deAPI the engine behind Hermes' built-in `image_generate` and `video_generate` tools,
